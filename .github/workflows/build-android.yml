@@ -20,6 +20,8 @@ jobs:
           mkdir -p /tmp/lunacycle-source
           unzip -q LunaCycle_Android_Ready_For_GitHub.zip -d /tmp/lunacycle-source
           cp -a /tmp/lunacycle-source/lunacycle-upload/. .
+      - name: Apply storage and notification fixes
+        run: python3 .github/scripts/apply-runtime-fixes.py
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
