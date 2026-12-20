@@ -23,14 +23,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Verify checked-in Android and web app source
+      - name: Verify checked-in native Android source
         run: |
           test -f app/build.gradle.kts
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
           test -f app/src/main/assets/www/styles.css
-          test -f app/src/main/assets/www/manifest.webmanifest
-          echo "Building the exact source committed to this branch. No archive or design script will overwrite it."
+          test ! -f app/src/main/assets/www/manifest.webmanifest
+          test ! -f app/src/main/assets/www/sw.js
+          echo "Building the native Android app assets committed to this branch."
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
