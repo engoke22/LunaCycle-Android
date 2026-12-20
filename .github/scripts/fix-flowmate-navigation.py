@@ -86,8 +86,8 @@ if 'document.addEventListener("click", function(event)' not in js:
 
 # Normalise both collection selectors. querySelector() returns one node;
 # querySelectorAll() is required before calling forEach().
-js = js.replace('$(".view").forEach', '$(".view").forEach')
-js = js.replace('$(".nav-item").forEach', '$(".nav-item").forEach')
+js = re.sub(r'(?<!\\$)\\$\\("\\.view"\\)\\.forEach', lambda _: '$' + '$(".view").forEach', js)
+js = re.sub(r'(?<!\\$)\\$\\("\\.nav-item"\\)\\.forEach', lambda _: '$' + '$(".nav-item").forEach', js)
 
 # Replace the oversized dashboard shortcuts with compact, human-readable cards.
 old_tiles = '<div class="tiles"><button type="button" data-go="log" class="tile t1"><b>Logs</b><small>Track symptoms &amp; mood</small></button><button type="button" data-go="insights" class="tile t2"><b>Insights</b><small>Patterns over time</small></button></div>'
