@@ -1,0 +1,22 @@
+LunaCycle V14 validation notes
+
+Automated checks run in the build workspace:
+- JavaScript syntax checks: app.js, sw.js, _worker.js
+- HTML parsing and duplicate-ID scan
+- Static scan for literal JavaScript element-ID references missing from index.html
+- Local static asset and manifest icon existence checks
+- ZIP archive integrity test
+
+Not performed / must be checked on a real browser/device:
+- No successful headless browser session was available for end-to-end UI automation.
+- Android/iOS installation and actual offline launch
+- Manual English/Kiswahili language switching and all dynamic screen states
+- Actual notification timing, especially while app is closed/backgrounded
+- Print-to-PDF layout, long reports, encrypted backup restore and cross-device recovery
+- Cloudflare Pages deployment and optional Worker/KV integrations
+
+Important compatibility notes:
+- Existing localStorage keys remain lunacycle.records.v1 and lunacycle.preferences.v1.
+- Existing record format and backup format versions 1 and 2 are retained.
+- The new language preference is additive. Existing records are not migrated or deleted.
+- Export a backup before replacing an existing deployment.

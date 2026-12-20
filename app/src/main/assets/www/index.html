@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#713765">
+  <meta name="description" content="A private, on-device menstrual cycle tracker and health journal.">
+  <title>Flow Mate — Your cycle, understood</title>
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flow Mate">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>YOUR CYCLE, UNDERSTOOD</small></div>
+  <div id="lock" hidden><div class="lockbox"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Flow Mate home">
+        <span class="brand-mark"><img src="./icons/icon.svg" alt="" width="38" height="38"></span><span><strong>Flow Mate</strong><small>YOUR CYCLE, UNDERSTOOD</small></span>
+      </a>
+      <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">◉</button>
+      <button id="installBtn" class="icon-btn" hidden aria-label="Install app" title="Install app">↓</button>
+      <button id="privacyBtn" class="icon-btn" aria-label="Privacy information" title="Privacy">⌑</button>
+    </header>
+
+    <main id="mainContent">
+      <section id="home" class="view active">
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="todayLabel">YOUR PERSONAL CYCLE SPACE</p><h1>Know your rhythm.</h1><p class="muted">Small notes today. Better patterns over time.</p></div>
+          <div class="brand-illustration" aria-hidden="true">✦</div>
+        </div>
+        <div id="homeRing"></div>
+        <article class="hero-card">
+          <div class="hero-top"><span class="pill" id="phasePill">Cycle overview</span><span class="hero-dots">✦</span></div>
+          <p class="hero-label" id="heroKicker">YOUR CYCLE</p>
+          <div class="hero-number" id="heroNumber">—</div>
+          <p class="hero-copy" id="heroCopy">Add your last period start date to begin.</p>
+          <div class="hero-track"><span id="cycleProgress"></span></div>
+          <div class="hero-foot"><span id="cycleDayText">Cycle day —</span><span id="nextPeriodText">Next period: —</span></div>
+          <div class="cycle-wheel-row"><button class="cycle-wheel" id="cycleWheel" type="button" aria-label="Cycle progress unavailable" title="Open cycle calendar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wheel-track" cx="50" cy="50" r="42"></circle><circle class="wheel-progress" id="wheelProgress" cx="50" cy="50" r="42"></circle></svg><div class="wheel-center"><strong id="wheelDay">—</strong><small>cycle day</small></div></button><div class="wheel-copy"><strong id="wheelPhase">Your cycle, at a glance</strong><p id="wheelHint">Log a period start to personalize your cycle view.</p><small>Estimates only · not contraception</small></div></div>
+        </article>
+        <div class="same-card"><div><strong>Quick log</strong><small class="muted" style="display:block">Copy yesterday's flow, mood and symptoms.</small></div><button type="button" id="sameYesterday" class="secondary">Same as yesterday</button></div>
+        <div class="section-heading"><div><p class="eyebrow">DAILY CHECK-IN</p><h2>A little check-in</h2></div><button class="text-btn" data-go="log">Full log ↗</button></div>
+        <article class="panel mini-checkin"><label>Flow today<select id="quickFlow"><option value="none">No bleeding</option><option value="spotting">Spotting</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label><div class="mini-symptoms-label">Anything to note?</div><div class="mini-symptoms" id="quickSymptoms"><button type="button" data-symptom="Cramps">Cramps</button><button type="button" data-symptom="Fatigue">Fatigue</button><button type="button" data-symptom="Headache">Headache</button><button type="button" data-symptom="Low mood">Low mood</button><button type="button" data-symptom="Bloating">Bloating</button></div><div class="mini-checkin-foot"><label>Mood<select id="quickMood"><option value="">Not recorded</option><option>Calm</option><option>Happy</option><option>Low</option><option>Anxious</option><option>Irritable</option><option>Emotional</option></select></label><button id="saveQuickCheckin" class="primary small" type="button">Save check-in</button></div><p class="tiny muted">This quick check-in updates today's entry and keeps other saved details.</p></article>
+        <div class="quick-grid">
+          <button class="quick-card" data-quick="period"><span class="quick-icon rose">◌</span><strong>Period</strong><small>Flow & dates</small></button>
+          <button class="quick-card" data-quick="symptoms"><span class="quick-icon lilac">✧</span><strong>Symptoms</strong><small>Body & mood</small></button>
+          <button class="quick-card" data-quick="notes"><span class="quick-icon peach">☷</span><strong>Journal</strong><small>Private notes</small></button>
+        </div>
+        <article class="insight-card">
+          <div class="insight-icon">✦</div><div><p class="eyebrow">A GENTLE INSIGHT</p><p id="homeInsight">Your patterns will appear here as you log more cycles. Estimates become more useful with consistent records.</p></div>
+        </article>
+        <p class="disclaimer">Flow Mate is a tracking and education tool, not a diagnosis or a contraceptive method.</p>
+      </section>
+
+      <section id="calendar" class="view">
+        <div class="page-title"><p class="eyebrow">YOUR HISTORY</p><h1>Cycle calendar</h1><p class="muted">Select a day to view or add a record.</p></div>
+        <article class="panel">
+          <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month">‹</button><h2 id="monthTitle">Month Year</h2><button class="round-btn" id="nextMonth" aria-label="Next month">›</button></div>
+          <div class="calendar-grid weekday-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="calendar-grid" id="calendarGrid"></div><div class="legend" aria-label="Calendar legend"><span><i style="background:#e58aa6"></i>Period</span><span><i style="background:#c7b7ea"></i>Predicted</span><span><i style="background:#a4d9be"></i>Fertile estimate</span><span><i style="border:2px solid var(--primary)"></i>Today</span></div>
+          <div class="legend"><span><i class="legend-dot period-dot"></i>Period logged</span><span><i class="legend-dot predicted-dot"></i>Estimated period</span><span><i class="legend-dot fertile-dot"></i>Estimated fertile window</span></div>
+        </article>
+        <article class="panel selected-day"><div><p class="eyebrow">SELECTED DAY</p><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div style="display:flex;gap:8px"><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
+        <div class="section-heading"><div><p class="eyebrow">RECENT CYCLES</p><h2>History</h2></div></div>
+        <div id="cycleHistory" class="history-list"></div>
+      </section>
+
+      <section id="log" class="view">
+        <div class="page-title"><p class="eyebrow">DAILY CHECK-IN</p><h1>Log your day</h1><p class="muted">Your entries stay on this device.</p></div>
+        <form id="logForm" class="panel form-panel">
+          <label>Date<input id="logDate" type="date" required></label>
+          <div class="form-divider"></div>
+          <fieldset><legend>Bleeding</legend><p class="field-hint">Choose the best match for this day.</p><div class="choice-row" id="flowChoices">
+            <label class="choice"><input type="radio" name="flow" value="none" checked><span>None</span></label>
+            <label class="choice"><input type="radio" name="flow" value="spotting"><span>Spotting</span></label>
+            <label class="choice"><input type="radio" name="flow" value="light"><span>Light</span></label>
+            <label class="choice"><input type="radio" name="flow" value="medium"><span>Medium</span></label>
+            <label class="choice"><input type="radio" name="flow" value="heavy"><span>Heavy</span></label>
+          </div></fieldset>
+          <div class="form-divider"></div>
+          <fieldset><legend>Symptoms</legend><p class="field-hint">Select any that apply.</p><div class="symptom-grid" id="symptomChoices">
+            <label class="symptom-choice"><input type="checkbox" value="Cramps"><span>Cramps</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Headache"><span>Headache</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Bloating"><span>Bloating</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Acne"><span>Acne</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Fatigue"><span>Fatigue</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Tender breasts"><span>Tender breasts</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Back pain"><span>Back pain</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Nausea"><span>Nausea</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Low mood"><span>Low mood</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Anxiety"><span>Anxiety</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="Irritability"><span>Irritability</span></label>
+            <label class="symptom-choice"><input type="checkbox" value="High energy"><span>High energy</span></label>
+          </div></fieldset>
+          <div class="two-fields">
+            <label>Mood<select id="mood"><option value="">Not recorded</option><option>Calm</option><option>Happy</option><option>Low</option><option>Anxious</option><option>Irritable</option><option>Emotional</option></select></label>
+            <label>Pain level<select id="pain"><option value="">Not recorded</option><option value="0">0 · None</option><option value="1">1 · Mild</option><option value="2">2 · Moderate</option><option value="3">3 · Severe</option><option value="4">4 · Very severe</option></select></label>
+          </div>
+          <div class="row2"><label>Sleep (hours)<input id="sleep" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label><label>BBT (°C)<input id="bbt" type="number" min="34" max="40" step="0.01" inputmode="decimal"></label></div>
+          <label>Medication / birth control <span class="optional">optional</span><input id="meds" type="text" maxlength="120"></label>
+          <label>Notes <span class="optional">optional</span><textarea id="notes" rows="3" maxlength="1200" placeholder="Anything you want to remember…"></textarea></label>
+          <div class="form-actions"><button type="button" id="clearForm" class="secondary">Clear</button><button type="submit" class="primary">Save entry</button></div>
+          <p class="tiny muted">Avoid including information you would not want someone with access to your unlocked device to see.</p>
+        </form>
+      </section>
+
+      <section id="insights" class="view">
+        <div class="page-title"><p class="eyebrow">PATTERNS, NOT DIAGNOSES</p><h1>Cycle insights</h1><p class="muted">Your history, explained with care.</p></div>
+        <div class="metric-grid">
+          <article class="metric-card"><span>Average cycle</span><strong id="avgCycle">—</strong><small id="avgCycleNote">Need more data</small></article>
+          <article class="metric-card"><span>Average period</span><strong id="avgPeriod">—</strong><small id="avgPeriodNote">Need more data</small></article>
+          <article class="metric-card"><span>Cycle range</span><strong id="cycleRange">—</strong><small>Shortest–longest</small></article>
+          <article class="metric-card"><span>Variability</span><strong id="variability">—</strong><small id="variabilityNote">Based on recorded starts</small></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT PATTERN</p><h2>Cycle lengths</h2></div><span class="chart-label">Days</span></div><div id="cycleChart" class="bar-chart"><p class="muted">Log at least two period starts to compare cycle lengths.</p></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">BODY & MOOD</p><h2>Symptom patterns</h2></div></div><p class="field-hint">These summaries show co-occurrence in your records, not proof that cycle phase caused a symptom.</p><div id="symptomAnalysis" class="analysis-list"><p class="muted">Record symptoms over time to see recurring patterns.</p></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PERSONALIZED</p><h2>Health notes</h2></div></div><div id="healthInsights" class="insight-list"></div></article>
+        <article class="panel"><p class="eyebrow">TRENDS</p><h2>Sleep, BBT and pain</h2><div id="trendBox"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">ESTIMATES ONLY</p><h2>Fertility window</h2></div><span class="estimate-tag">Not contraception</span></div><p id="fertilityText" class="muted">Add period start dates to see a broad calendar estimate.</p><p class="tiny muted">Ovulation timing can vary even in regular cycles. Do not use these dates to avoid pregnancy or to confirm pregnancy/ovulation.</p></article>
+        <article class="panel report-options"><p class="eyebrow">PERSONAL HEALTH REPORT</p><h2>Choose report dates</h2><div class="two-fields"><label>From<input id="reportFrom" type="date"></label><label>To<input id="reportTo" type="date"></label></div><p class="tiny muted">Only records within this range are included in the report. The print dialog lets you save it as a PDF.</p></article>
+        <button id="exportPdf" class="primary full">Create health report · PDF</button>
+        <div id="printReport" class="print-report" hidden></div>
+        <button id="exportJson" class="secondary full">Export my data backup</button>
+        <p class="tiny muted centered">Your report is generated in your browser. Choose “Save as PDF” in the print dialog.</p>
+      </section>
+
+      <section id="settings" class="view">
+        <div class="page-title"><p class="eyebrow">YOUR SPACE</p><h1>Settings</h1><p class="muted">Control your data and experience.</p></div>
+        <article class="panel profile-panel">
+          <p class="eyebrow">YOUR PROFILE · STORED ON THIS DEVICE</p><h2>Personal details</h2><p class="tiny muted">Optional. These details are saved only in this browser profile; Flow Mate does not create an account or verify identity.</p>
+          <div class="two-fields profile-fields"><label>Preferred name<input id="profileName" type="text" maxlength="60" autocomplete="given-name" placeholder="What should we call you?"></label><label>Phone number <span class="optional">optional</span><input id="profilePhone" type="tel" maxlength="32" autocomplete="tel" placeholder="Phone number"></label></div>
+          <label class="profile-email">Email <span class="optional">optional</span><input id="profileEmail" type="email" maxlength="120" autocomplete="email" placeholder="Email address"></label>
+          <button id="saveProfile" type="button" class="secondary full">Save profile</button>
+        </article>
+        <article class="panel settings-panel">
+          <div class="setting-row"><div><strong>Language / Lugha</strong><small>Choose English or Kiswahili for key app labels.</small></div><select id="settingLanguage"><option value="en">English</option><option value="sw">Kiswahili</option></select></div>
+          <div class="setting-row"><div><strong>Typical cycle length</strong><small>Used as a starting estimate if history is limited.</small></div><select id="settingCycle"><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option></select></div>
+          <div class="setting-row"><div><strong>Typical period length</strong><small>Your usual bleeding duration.</small></div><select id="settingPeriod"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+          <div class="setting-row"><div><strong>Theme</strong><small>Choose your preferred appearance.</small></div><select id="settingTheme"><option value="light">Plum light</option><option value="dark">Plum night</option></select></div>
+          <div class="setting-row"><div><strong>Colour palette</strong><small>Pick a style you love. Works in light and night mode.</small></div><select id="settingPalette"><option value="plum">Plum (default)</option><option value="rose">Rose blush</option><option value="lavender">Lavender dream</option><option value="sage">Sage garden</option><option value="ocean">Ocean mist</option><option value="peach">Peach sunset</option><option value="mocha">Mocha cream</option></select></div>
+          <div class="setting-row"><div><strong>Passcode &amp; encryption</strong><small>Encrypts your entries on this device with a passcode (6+ characters). Forgotten passcodes can't be recovered; keep a backup.</small></div><button type="button" id="pinSet" class="secondary small">Set PIN</button></div>
+          <div class="setting-row"><div><strong>Daily reminder</strong><small>Checked when the app is open. Browser notifications may require permission; reminders are not guaranteed while the app is closed.</small></div><input id="remindTime" type="time"></div><button type="button" id="enableNotifications" class="secondary full">Enable notification permission</button><p class="tiny muted">Reminders appear only while Flow Mate is open or when you return to it. Browsers do not allow reliable background alerts for offline apps.</p><p id="notificationNote" class="tiny muted"></p>
+          <div class="setting-row"><div><strong>Fertility estimates</strong><small>Hide the fertile-window estimates entirely.</small></div><select id="settingFertile"><option value="on">Show</option><option value="off">Hide</option></select></div>
+          <button id="saveSettings" class="primary full">Save preferences</button>
+        </article>
+        <article class="panel">
+          <p class="eyebrow">PRIVACY & BACKUP</p><h2>Your records stay here</h2><p class="muted">This version stores entries in this browser on this device. Clearing browser data, uninstalling, or changing devices may erase them. Export a backup regularly.</p>
+          <div class="settings-buttons"><button id="settingsExport" class="secondary">Export backup</button><label class="secondary file-label">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div>
+          <p id="backupNote" class="tiny muted"></p><button id="deleteAll" class="danger full">Delete all my data</button>
+        </article>
+        <article class="panel"><p class="eyebrow">OPTIONAL CLOUD SYNC</p><h2>Encrypted online backup</h2><p class="muted">Syncs only while you're online. Data is encrypted on this device with your passphrase before upload, so the server can't read it, and a lost passphrase can't be recovered. Use a long passphrase (4+ random words). "Delete all my data" only clears this device.</p><label class="tiny">Sync passphrase<input id="syncPass" type="password" autocomplete="off" style="display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)"></label><p id="syncNote" class="tiny muted"></p><div class="settings-buttons"><button id="syncNow" class="primary">Sync now</button><button id="syncOff" class="secondary">Delete cloud copy</button></div></article>
+        <article class="panel"><p class="eyebrow">HEALTH & SAFETY</p><h2>When to seek help</h2><p class="muted">Consider speaking with a qualified clinician about persistent cycle changes, bleeding between periods, or pain that disrupts daily life. Seek urgent care for very heavy bleeding with faintness, severe sudden pelvic pain, or possible pregnancy with pain or bleeding.</p><p class="tiny muted">Cycle guidance is educational and is not a substitute for medical advice.</p></article>
+        <article class="panel"><p class="eyebrow">LEARN</p><h2>Women's health learning centre</h2><p class="muted">Short, reviewed educational guides about periods, symptoms, fertility and when to seek care.</p><button type="button" class="secondary full" data-go="learn">Explore the learning centre</button></article>
+        <article class="panel"><p class="eyebrow">ABOUT</p><h2>Flow Mate</h2><p class="muted">Version 1.4 · Private cycle tracking for everyday wellbeing.</p><button id="aboutPrivacy" class="text-btn">Read privacy information ↗</button></article>
+      </section>
+
+      <section id="learn" class="view">
+        <div class="page-title"><p class="eyebrow">LEARN WITH CARE</p><h1>Health learning centre</h1><p class="muted">Clear, gentle education. Not a diagnosis.</p></div>
+        <article class="panel learn-card"><p class="eyebrow">01 · THE MENSTRUAL CYCLE</p><h2>What is a cycle?</h2><p>A menstrual cycle is counted from the first day of one period to the first day of the next. Cycle length and bleeding can vary between people and from month to month.</p><p class="tiny muted">Track your own dates rather than assuming every cycle is 28 days.</p></article>
+        <article class="panel learn-card"><p class="eyebrow">02 · SYMPTOMS</p><h2>Understanding symptoms</h2><p>Cramps, headaches, changes in mood, bloating and fatigue can occur around menstruation. A diary can help you describe patterns to a healthcare professional, but it cannot identify the cause on its own.</p><p class="tiny muted">Seek medical advice if symptoms are new, persistent, worsening or interfere with daily activities.</p></article>
+        <article class="panel learn-card"><p class="eyebrow">03 · FERTILITY</p><h2>Fertility estimates have limits</h2><p>Ovulation timing can shift even in people with usually regular cycles. Calendar predictions cannot reliably identify every fertile day and should not be used as contraception or to confirm pregnancy.</p><p class="tiny muted">If pregnancy is possible and a period is late, consider an appropriate pregnancy test.</p></article>
+        <article class="panel learn-card"><p class="eyebrow">04 · WHEN TO GET HELP</p><h2>Know when to seek care</h2><p>Consider speaking with a qualified clinician about repeated major cycle changes, bleeding between periods, or pain that disrupts daily life. Seek urgent care for severe sudden pelvic pain, faintness with very heavy bleeding, or possible pregnancy with pain or bleeding.</p></article>
+        <article class="panel learn-card"><p class="eyebrow">05 · RECORDS & PRIVACY</p><h2>Your health data belongs to you</h2><p>Keep backups somewhere private. Exported reports and JSON files may be readable by anyone who can access them unless you choose encrypted backup. Never share your passcode or backup passphrase.</p></article>
+        <p class="tiny muted">Educational content only. This learning centre is not a substitute for personalized medical advice.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-view="calendar"><span>▦</span><small>Calendar</small></button>
+      <button class="nav-item log-nav" data-view="log"><span>＋</span><small>Log</small></button>
+      <button class="nav-item" data-view="insights"><span>⌁</span><small>Insights</small></button>
+      <button class="nav-item" data-view="settings"><span>⚙</span><small>Settings</small></button>
+    </nav>
+  </div>
+
+  <dialog id="privacyDialog" class="modal">
+    <div class="modal-head"><div><p class="eyebrow">YOUR PRIVACY MATTERS</p><h2>Private by design</h2></div><button class="round-btn" id="closePrivacy" aria-label="Close">×</button></div>
+    <p>Flow Mate's starter version stores your cycle entries and preferences in this browser on your device. It needs no account and sends nothing to a server unless you turn on optional encrypted sync or chat with Flow Mate assistant.</p>
+    <ul><li>Anyone who can unlock your device or browser profile may be able to access records.</li><li>Exported files and reports are not encrypted automatically. Store them carefully.</li><li>Browser storage can be removed by device or browser cleanup. Keep a backup if you need one.</li><li>Use a screen lock and avoid shared devices for sensitive records.</li></ul>
+    <p class="tiny muted">This privacy statement describes the included code. If you modify it or add third-party services, review the statement again.</p>
+    <button class="primary full" id="privacyOkay">Got it</button>
+  </dialog>
+  <dialog id="welcomeDialog" class="modal welcome-dialog"><div class="welcome-logo"><img src="./icons/icon.svg" width="70" height="70" alt=""><p class="eyebrow">WELCOME TO YOUR SPACE</p><h2>Meet your rhythm, gently.</h2><p class="muted">Flow Mate helps you keep a private record of periods, symptoms and patterns. Your estimates are guides, not diagnoses.</p></div><ul><li>Start with a recent period date.</li><li>Record only what feels useful.</li><li>Export a backup to keep your history safe.</li></ul><div class="welcome-profile"><label>Preferred name <span class="optional">optional</span><input id="welcomeName" type="text" maxlength="60" autocomplete="given-name" placeholder="Your name"></label><label>Email <span class="optional">optional</span><input id="welcomeEmail" type="email" maxlength="120" autocomplete="email" placeholder="Email address"></label></div><p class="tiny muted">Your profile details stay in this browser. This is not an account login.</p><button id="welcomeStart" class="primary full" type="button">Get started</button><label class="tiny"><input id="welcomeDontShow" type="checkbox"> Don't show this introduction again</label></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="actionBar" role="status" aria-live="polite" hidden><span id="actionMsg"></span><button type="button" id="actionBtn"></button></div><div id="offlinePill" role="status" hidden>Offline · data stays on this device</div>
+  <script src="./app.js" defer></script>
+<button id="askFab" class="fab" aria-label="Open Flow Mate assistant">☾</button>
+  <div id="chat" hidden><div class="chatbox"><header><div><strong>Flow Mate assistant</strong><small id="assistantHint"></small></div><button id="chatClose" type="button" aria-label="Close">✕</button></header><div id="chatLog"></div>
+    <div id="chips"><button type="button">What phase am I in?</button><button type="button">Ease cramps naturally</button><button type="button">Why might my period be late?</button><button type="button">Plan my week around my cycle</button><button type="button">Help me understand my cycle</button></div>
+    <label class="tiny"><input type="checkbox" id="aiShare"> Share my cycle summary (average length, last start, top symptoms). Messages are sent online to generate replies; chats aren't saved.</label>
+    <div class="chatrow"><input id="chatIn" maxlength="1500" placeholder="Ask Flow Mate assistant…"><button id="chatSend" class="primary" type="button">Send</button></div></div></div>
+</body>
+</html>
