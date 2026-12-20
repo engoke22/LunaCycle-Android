@@ -46,14 +46,15 @@ settings = html[a:b + 10]
 settings = re.sub(r'<div class="settings-section-label">.*?</div></div>\\s*', "", settings, flags=re.S)
 if 'settings-group-heading' not in settings:
     labels = ["Language / Lugha", "Typical cycle length", "Typical period length", "Theme", "Colour palette", "Passcode &amp; encryption", "Daily reminder", "Fertility estimates"]
+    row_blocks = re.findall(r'<div class="setting-row">.*?(?=\\s*(?:<div class="setting-row">|<button|<p|</article>))', settings, re.S)
     rows = []
     for label in labels:
-        m = re.search(r'\s*<div class="setting-row"><div><strong>' + re.escape(label) + r'</strong>.*?</div></div>', settings, re.S)
-        if not m:
+        found = next((row.strip() for row in row_blocks if "<strong>" + label + "</strong>" in row), None)
+        if not found:
             raise SystemExit("Settings row missing: " + label)
-        rows.append(m.group(0).strip())
-    for row in rows:
-        settings = settings.replace(row, '', 1)
+        rows.append(found)
+    for row in row_blocks:
+        settings = settings.replace(row, "", 1)
     groups = [
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">◷</span><div><strong>Cycle settings</strong><small>Set the usual timing used for your estimates.</small></div></header>' + rows[1] + rows[2] + '</section>',
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">Aa</span><div><strong>App preferences</strong><small>Choose the language and appearance you prefer.</small></div></header>' + rows[0] + rows[3] + rows[4] + '</section>',
