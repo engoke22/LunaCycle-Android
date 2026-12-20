@@ -70,13 +70,20 @@ if 'settings-group-heading' not in settings:
     ]
     for row in rows:
         settings = settings.replace(row, "", 1)
+    notify_start = settings.find('<button type="button" id="enableNotifications"')
+    notify_note = settings.find('<p id="notificationNote"', notify_start)
+    notify_end = settings.find('</p>', notify_note) + len('</p>')
+    if notify_start < 0 or notify_note < 0 or notify_end < len('</p>'):
+        raise SystemExit("Notification controls could not be grouped safely.")
+    notification_block = settings[notify_start:notify_end]
+    settings = settings.replace(notification_block, "", 1)
     groups = [
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">◷</span><div><strong>Cycle settings</strong><small>Set the usual timing used for your estimates.</small></div></header>' + rows[1] + rows[2] + '</section>',
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">Aa</span><div><strong>App preferences</strong><small>Choose the language and appearance you prefer.</small></div></header>' + rows[0] + rows[3] + rows[4] + '</section>',
-      '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">⌑</span><div><strong>Privacy &amp; reminders</strong><small>Protect your records and choose when to be reminded.</small></div></header>' + rows[5] + rows[6] + '</section>',
+      '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">⌑</span><div><strong>Privacy &amp; reminders</strong><small>Protect your records and choose when to be reminded.</small></div></header>' + rows[5] + rows[6] + notification_block + '</section>',
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">◉</span><div><strong>Tracking options</strong><small>Choose which estimates appear in your cycle view.</small></div></header>' + rows[7] + '</section>'
     ]
-    settings = settings.replace('<button type="button" id="enableNotifications"', ''.join(groups) + '<button type="button" id="enableNotifications"', 1)
+    settings = settings.replace('<button id="saveSettings"', ''.join(groups) + '<button id="saveSettings"', 1)
     html = html[:a] + settings + html[b + 10:]
 hp.write_text(html, encoding="utf-8")
 
