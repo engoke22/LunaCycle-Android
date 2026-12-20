@@ -10,12 +10,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>YOUR CYCLE, UNDERSTOOD</small></div>
+  <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></div>
   <div id="lock" hidden><div class="lockbox"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
-  <p id="startupNotice" role="alert" hidden style="margin:12px;padding:12px;border-radius:10px;background:#fbe7ee;color:#51283f"></p>
+  <p id="startupNotice" role="alert" hidden ></p>
   <div class="app-shell">
     <header class="topbar"><a class="brand" href="#home" aria-label="Flow Mate home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4c7 8 12 13 12 20a12 12 0 1 1-24 0C8 17 13 12 20 4Z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 13c-4 5-6 8-6 12a6 6 0 0 0 12 0c0-4-2-7-6-12Z" fill="currentColor" opacity=".18"/></svg></span><span><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></span></a><div class="top-actions">
 <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
@@ -34,10 +37,10 @@
         <article class="panel">
           <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month">‹</button><h2 id="monthTitle">Month Year</h2><button class="round-btn" id="nextMonth" aria-label="Next month">›</button></div>
           <div class="calendar-grid weekday-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-          <div class="calendar-grid" id="calendarGrid"></div><div class="legend" aria-label="Calendar legend"><span><i style="background:#e58aa6"></i>Period</span><span><i style="background:#c7b7ea"></i>Predicted</span><span><i style="background:#a4d9be"></i>Fertile estimate</span><span><i style="border:2px solid var(--primary)"></i>Today</span></div>
+          <div class="calendar-grid" id="calendarGrid"></div><div class="legend" aria-label="Calendar legend"><span><i></i>Period</span><span><i></i>Predicted</span><span><i></i>Fertile estimate</span><span><i></i>Today</span></div>
           <div class="legend"><span><i class="legend-dot period-dot"></i>Period logged</span><span><i class="legend-dot predicted-dot"></i>Estimated period</span><span><i class="legend-dot fertile-dot"></i>Estimated fertile window</span></div>
         </article>
-        <article class="panel selected-day"><div><p class="eyebrow">SELECTED DAY</p><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div style="display:flex;gap:8px"><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
+        <article class="panel selected-day"><div><p class="eyebrow">SELECTED DAY</p><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
         <div class="section-heading"><div><p class="eyebrow">RECENT CYCLES</p><h2>History</h2></div></div>
         <div id="cycleHistory" class="history-list"></div>
       </section>
