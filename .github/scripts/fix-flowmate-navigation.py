@@ -7,9 +7,9 @@ js = js_path.read_text(encoding="utf-8")
 
 # Remove one orphaned closing brace left immediately after renderTrends.
 # It prematurely closes the app wrapper and makes the entire JavaScript file fail parsing.
-bad = "\\n  }\\n  let chat=[]"
+bad = "\n  }\n  let chat=[]"
 if bad in js:
-    js = js.replace(bad, "\\n  let chat=[]", 1)
+    js = js.replace(bad, "\n  let chat=[]", 1)
 elif "  let chat=[]" not in js:
     raise SystemExit("Could not locate the chat section while checking the stray brace")
 
