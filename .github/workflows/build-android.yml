@@ -36,6 +36,19 @@ jobs:
         run: python3 .github/scripts/fix-flowmate-startup.py
       - name: Repair navigation and restore cycle indicator
         run: python3 .github/scripts/fix-flowmate-navigation.py
+      - name: Check JavaScript syntax and critical navigation wiring
+        run: |
+          node --check app/src/main/assets/www/app.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/assets/www/app.js')
+          s = p.read_text()
+          assert '$(".view").forEach' in s
+          assert '$(".nav-item").forEach' in s
+          assert 'window.renderRing=function(){' in s
+          assert 'window.renderRing();' in s
+          print('Navigation selectors and original cycle wheel checks passed.')
+          PY
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
