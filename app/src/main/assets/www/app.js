@@ -365,7 +365,7 @@
     $("#settingCycle").addEventListener("change",savePreference);$("#settingPeriod").addEventListener("change",savePreference);$("#remindTime").addEventListener("change",savePreference);
     $$("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting;prefs[key]=button.dataset.value;savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();applyLanguage();}));
     $("#enableNotifications").addEventListener("click",()=>{if(window.LunaNative){LunaNative.requestNotificationPermissionFromApp();toast("Allow notifications in the Android permission prompt.");}else toast("Notification scheduling is available in the Android app.");});
-    $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60);if(name)prefs.profileName=name;savePrefs();renderSettings();renderHome();if($("#welcomeDontShow").checked)localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
+    $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60);if(name)prefs.profileName=name;savePrefs();renderSettings();renderHome();localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
