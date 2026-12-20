@@ -166,8 +166,8 @@
   }
   function showView(id){
     if(!$("#"+id))id="home";
-    $(".view").forEach(v=>v.classList.toggle("active",v.id===id));
-    $(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+    $$(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+    $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
     if(id==="calendar")renderCalendar();
     if(id==="insights")renderInsights();
     if(id==="home")renderHome();
@@ -405,7 +405,7 @@
     const initDate=todayISO();if(records[initDate]){$("#quickFlow").value=records[initDate].flow||"none";}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
     window.__flowMateNavBound = true;
-    $(".nav-item").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="log")loadLogForm(selectedDate||todayISO());showView(b.dataset.view);}));
+    $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="log")loadLogForm(selectedDate||todayISO());showView(b.dataset.view);}));
     $$("[data-go]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(selectedDate||todayISO());showView(b.dataset.go);}));
     $$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(todayISO());if(b.dataset.quick==="period"){$('input[name="flow"][value="medium"]').checked=true;}if(b.dataset.quick==="symptoms"){$("#symptomChoices").scrollIntoView({behavior:"smooth",block:"center"});}showView("log");}));
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
@@ -459,11 +459,11 @@
         nxt=S(n);ov=S(o);fw=S(addDays(o,-5));
       }
       box.innerHTML=`<p class="greet">${greet} <span>✦</span></p><div class="wkstrip">${strip}</div>
-      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><em>♡</em></div></div>
+      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><span class="ring-caption">YOUR CYCLE</span></div></div>
       <button type="button" class="ring-cta" data-go="log">＋ Log today</button>
       <div class="stat3"><div><i style="background:#fde0ea">●</i><small>Next period</small><b>${nxt}</b></div><div><i style="background:#fdeccb">●</i><small>Ovulation</small><b>${ov}</b></div><div><i style="background:#e3dbfb">●</i><small>Fertile from</small><b>${fw}</b></div></div>
       <p class="tiny muted" style="text-align:center">${sub}</p>
-      <div class="tiles"><button type="button" data-go="log" class="tile t1"><b>Logs</b><small>Track symptoms &amp; mood</small></button><button type="button" data-go="insights" class="tile t2"><b>Insights</b><small>Patterns over time</small></button></div>`;
+      <div class="tiles"><button type="button" data-go="log" class="tile t1"><span class="tile-icon" aria-hidden="true">▤</span><span class="tile-copy"><b>Logs</b><small>Track symptoms &amp; mood</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button><button type="button" data-go="insights" class="tile t2"><span class="tile-icon" aria-hidden="true">⌁</span><span class="tile-copy"><b>Insights</b><small>Patterns over time</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button></div>`;
     };
     $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day],[data-go]");if(!b)return;try{if(b.dataset.day)selectedDate=b.dataset.day;}catch{}const n=document.querySelector('.nav-item[data-view="'+(b.dataset.go||"log")+'"]');if(n)n.click();});
     window.renderRing();
