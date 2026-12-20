@@ -16,41 +16,21 @@ on:
       - 'app/src/main/java/**'
       - 'app/src/main/res/**'
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Extract original Android project source
+      - name: Verify checked-in Android and web app source
         run: |
-          test -f LunaCycle_Android_Ready_For_GitHub.zip
-          mkdir -p /tmp/flowmate-source
-          unzip -q LunaCycle_Android_Ready_For_GitHub.zip -d /tmp/flowmate-source
-          cp -a /tmp/flowmate-source/lunacycle-upload/. .
+          test -f app/build.gradle.kts
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
-          echo "Restored the original LunaCycle V16.3 app structure before applying only requested changes."
-      - name: Apply existing storage and notification fixes
-        run: python3 .github/scripts/apply-runtime-fixes.py
-      - name: Apply Flow Mate branding and UI refinements
-        run: python3 .github/scripts/apply-flowmate-brand.py
-      - name: Fix Flow Mate startup and human logo
-        run: python3 .github/scripts/fix-flowmate-startup.py
-      - name: Repair navigation and restore cycle indicator
-        run: python3 .github/scripts/fix-flowmate-navigation.py
-      - name: Apply careful Flow Mate design without removing original features
-        run: python3 .github/scripts/apply-flowmate-correct-design.py
-      - name: Save corrected app source back to GitHub
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/www/index.html app/src/main/assets/www/app.js app/src/main/assets/www/styles.css
-          if ! git diff --cached --quiet; then
-            git commit -m "Refine Flow Mate home and settings while preserving features"
-            git push
-          fi
+          test -f app/src/main/assets/www/styles.css
+          test -f app/src/main/assets/www/manifest.webmanifest
+          echo "Building the exact source committed to this branch. No archive or design script will overwrite it."
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
