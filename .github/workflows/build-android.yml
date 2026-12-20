@@ -7,6 +7,7 @@ on:
       - 'LunaCycle_Android_Ready_For_GitHub.zip'
       - '.github/workflows/build-android.yml'
       - '.github/scripts/apply-flowmate-brand.py'
+      - '.github/scripts/fix-flowmate-startup.py'
 permissions:
   contents: write
 jobs:
@@ -25,6 +26,8 @@ jobs:
         run: python3 .github/scripts/apply-runtime-fixes.py
       - name: Apply Flow Mate branding and UI refinements
         run: python3 .github/scripts/apply-flowmate-brand.py
+      - name: Fix Flow Mate startup and human logo
+        run: python3 .github/scripts/fix-flowmate-startup.py
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
@@ -45,7 +48,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app build.gradle.kts settings.gradle.kts gradle.properties README_ANDROID.md .gitignore
           if ! git diff --cached --quiet; then
-            git commit -m "Rebrand Android app as Flow Mate and refine UI"
+            git commit -m "Fix Flow Mate startup and replace lunar branding"
             git push
           fi
       - name: Set up Java 17
