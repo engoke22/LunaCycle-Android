@@ -262,7 +262,7 @@
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
     $("#notificationNote").textContent=window.LunaNative?"Reminders can arrive when the app is closed.":!("Notification" in window)?"Notifications are not supported in this browser.":Notification.permission==="granted"?"Notifications are allowed.":"Notifications are checked while the app is open.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
-    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,active=(prefs[key]||(key==="theme"?"light":"en"))===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
   async function exportBackup(){
     try{
