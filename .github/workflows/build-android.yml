@@ -45,8 +45,10 @@ jobs:
           s = p.read_text()
           assert '$$(".view").forEach' in s
           assert '$$(".nav-item").forEach' in s
-          assert 'window.renderRing=function(){' in s
+          assert 'function renderRing(){' in s
           assert 'window.renderRing();' in s
+          assert s.index('function renderRing(){') < s.index('function init(){')
+          assert s.index('Delegated navigation is registered before init()') < s.index('function init(){')
           print('Navigation selectors and original cycle wheel checks passed.')
           PY
       - name: Align Java and Kotlin JVM targets
