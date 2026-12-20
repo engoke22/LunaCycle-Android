@@ -87,13 +87,12 @@
   function rem(){if(window.LunaNative)return;if(!prefs.remind||prefs.lastRemind===todayISO()||records[todayISO()])return;const n=new Date();if(String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")<prefs.remind)return;prefs.lastRemind=todayISO();savePrefs();toast("Reminder: log today when you're ready.");if(window.Notification&&Notification.permission==="granted")navigator.serviceWorker?.ready.then(r=>r.showNotification("Flow Mate",{body:"Log today when you're ready.",icon:"./icons/icon-192.png",tag:"daily"}));}
   function spark(label,pts,unit){if(pts.length<2)return `<p class="tiny muted">${label}: log at least 2 days to see a trend.</p>`;const w=300,h=60,xs=pts.map(p=>p[1]),mn=Math.min(...xs),mx=Math.max(...xs),sp=mx-mn||1;const d=pts.map((p,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-6-((p[1]-mn)/sp)*(h-12)).toFixed(1)}`).join(" ");return `<p class="tiny"><strong>${label}</strong> <span class="muted">latest ${xs[xs.length-1]}${unit}, range ${mn}–${mx}</span></p><svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${label} trend"><polyline points="${d}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>`;}
   function renderTrends(){const ks=Object.keys(records).sort(),g=f=>ks.filter(k=>records[k][f]!=null).slice(-30).map(k=>[k,records[k][f]]);$("#trendBox").innerHTML=spark("Sleep",g("sleep"),"h")+spark("BBT",g("bbt"),"°C")+spark("Pain (0–4)",g("pain"),"");const o=ovulation(),r=cycleLengths().map(x=>x.days).slice(-6),sd=r.length>=3?Math.sqrt(average(r.map(x=>(x-average(r))**2))):0;$("#trendBox").innerHTML+=(o?`<p class="tiny"><strong>🌡️ BBT shift detected.</strong> Temperatures rose from ${fmt(o.date)}, which suggests ovulation around the day before. This confirms a past event; it can't predict fertile days and isn't contraception.</p>`:`<p class="tiny muted">Log BBT each morning before getting up, for 9+ days of a cycle, to detect an ovulation shift.</p>`)+(sd>=5?`<p class="tiny">Your cycle lengths vary by about ±${Math.round(sd)} days, so estimates are wide. If this is new for you, consider mentioning it to a clinician.</p>`:"");}
-  }
   let chat=[];const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
   function bubble(role,text){const d=document.createElement("div");d.className="cb "+role;d.innerHTML=md(text);$("#chatLog").appendChild(d);d.scrollIntoView({block:"end"});return d;}
   function aiContext(){if(!prefs.aiShare)return "";const st=periodStarts(),L=cycleLengths().map(x=>x.days),t=todayISO(),cut=addDays(t,-30),sy={};for(const k in records)if(k>=cut)(records[k].symptoms||[]).forEach(s=>sy[s]=(sy[s]||0)+1);const top=Object.entries(sy).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(", "),l=st[st.length-1];return `Average cycle length: ${L.length?Math.round(average(L.slice(-6))):"unknown"} days. Last period start: ${l||"unknown"}${l?" (cycle day "+(dayDiff(l,t)+1)+")":""}. Common symptoms in the last 30 days: ${top||"none logged"}.`;}
-  function chatErr(e){const j=e.j||{},m=e.message;if(m==="unreachable"||m==="x")return"I can't reach the AI service. It needs the site to be deployed with the _worker.js file (Cloudflare Pages).";if(m==="forbidden")return"The AI service refused this request (origin check). Open the app from its deployed address.";if(m==="upstream"&&(j.status===503||j.status===429))return"The AI is busy right now. Please try again in a moment. 🌙";if(m==="upstream")return"The AI provider returned an error"+(j.status?" ("+j.status+")":"")+(j.detail?": "+j.detail:"")+". If it says a model is unavailable, set GEMINI_MODEL in Cloudflare to the model Google names.";if(m==="empty")return"The AI returned no answer"+(j.detail?" ("+j.detail+")":"")+". Please rephrase and try again.";return"Something went wrong. Please try again.";}
-  async function ask(text){text=(text||$("#chatIn").value).trim();if(!text)return;$("#chatIn").value="";$("#chips").hidden=true;bubble("me",text);if(!navigator.onLine)return bubble("ai","I need an internet connection to chat. Everything else in Flow Mate works offline. 🌙");chat.push({role:"user",text});const w=bubble("ai","…");$("#chatSend").disabled=true;try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.slice(-10),context:aiContext()})}),j=await r.json().catch(()=>({error:"unreachable"}));if(!r.ok||!j.reply)throw Object.assign(Error(j.error||"x"),{j});chat.push({role:"model",text:j.reply});w.innerHTML=md(j.reply);}catch(e){chat.pop();w.textContent=e.message==="not set up"?"Flow Mate assistant isn't set up on this site yet.":e.message==="slow down"?"You've reached the hourly limit. Please try again later.":chatErr(e);}$("#chatSend").disabled=false;w.scrollIntoView({block:"end"});}
-  function openChat(){$("#assistantHint").textContent="Here to help you understand your cycle."; $("#chat").hidden=false;if(!$("#chatLog").children.length)bubble("ai","Hi, I'm **Flow Mate assistant**. Ask me about your cycle, symptoms, or how to get more from Flow Mate. I share general information, not medical advice.");$("#chatIn").focus();}
+  function chatErr(e){const j=e.j||{},m=e.message;if(m==="unreachable"||m==="x")return"I can't reach the AI service. It needs the site to be deployed with the _worker.js file (Cloudflare Pages).";if(m==="forbidden")return"The AI service refused this request (origin check). Open the app from its deployed address.";if(m==="upstream"&&(j.status===503||j.status===429))return"The AI is busy right now. Please try again in a moment. ";if(m==="upstream")return"The AI provider returned an error"+(j.status?" ("+j.status+")":"")+(j.detail?": "+j.detail:"")+". If it says a model is unavailable, set GEMINI_MODEL in Cloudflare to the model Google names.";if(m==="empty")return"The AI returned no answer"+(j.detail?" ("+j.detail+")":"")+". Please rephrase and try again.";return"Something went wrong. Please try again.";}
+  async function ask(text){text=(text||$("#chatIn").value).trim();if(!text)return;$("#chatIn").value="";$("#chips").hidden=true;bubble("me",text);if(!navigator.onLine)return bubble("ai","I need an internet connection to chat. Everything else in Flow Mate works offline. ");chat.push({role:"user",text});const w=bubble("ai","…");$("#chatSend").disabled=true;try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.slice(-10),context:aiContext()})}),j=await r.json().catch(()=>({error:"unreachable"}));if(!r.ok||!j.reply)throw Object.assign(Error(j.error||"x"),{j});chat.push({role:"model",text:j.reply});w.innerHTML=md(j.reply);}catch(e){chat.pop();w.textContent=e.message==="not set up"?"Flow Mate assistant isn't set up on this site yet.":e.message==="slow down"?"You've reached the hourly limit. Please try again later.":chatErr(e);}$("#chatSend").disabled=false;w.scrollIntoView({block:"end"});}
+  function openChat(){$("#assistantHint").textContent="Ask about your cycle, symptoms or the app."; $("#chat").hidden=false;if(!$("#chatLog").children.length)bubble("ai","Hi, I'm **Flow Mate assistant**. Ask me about your cycle, symptoms, or how to get more from Flow Mate. I share general information, not medical advice.");$("#chatIn").focus();}
   function loadRecords(){ try { const x=JSON.parse(localStorage.getItem(STORE_KEY)||"{}"); if(x&&x.enc===1&&x.ct){encBlob=x;locked=true;return {};} return x && typeof x==="object" && !Array.isArray(x) ? x : {}; } catch { return {}; } }
   function loadPrefs(){ try { return {...{cycleLength:28,periodLength:5,theme:"light",language:"en"},...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}; } catch { return {cycleLength:28,periodLength:5,theme:"light",language:"en"}; } }
   function saveRecords(){
@@ -191,8 +190,27 @@
     if (id === "log") loadLogForm(selectedDate || todayISO());
     showView(id);
   }, true);
+
+  // Delegated navigation is registered before init(), independently of optional
+  // dashboard widgets. This keeps every primary screen reachable.
+  document.addEventListener("click", function(event) {
+    const target = event.target && event.target.closest
+      ? event.target.closest(".nav-item[data-view], [data-go]")
+      : null;
+    if (!target) return;
+    const id = target.dataset.view || target.dataset.go;
+    if (!id) return;
+    event.preventDefault();
+    if (id === "log") loadLogForm(selectedDate || todayISO());
+    showView(id);
+  });
   function renderHome(){
-    $("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+    const now=new Date(),hour=now.getHours();
+    const hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+    const firstName=String(prefs.profileName||"").trim().split(/\s+/)[0];
+    $("#todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+    $("#welcomeGreeting").textContent=firstName?hello+", "+firstName:hello;
+    $("#welcomeMessage").textContent="Your cycle, at a glance.";
     const e=estimateCycle(); $("#phasePill").textContent=getPhase();
     const wheelDay=e.last?Math.max(1,dayDiff(e.last,todayISO())+1):0, wheelLen=Math.max(1,Math.round(e.typical||28)), wheelPct=e.last?clamp(wheelDay/wheelLen,0,1):0;
     $("#wheelDay").textContent=e.last?wheelDay:"—";$("#wheelPhase").textContent=e.last?getPhase():"Your cycle, at a glance";
@@ -389,9 +407,35 @@
   }
   function syncQuickCheckin(){const r=records[todayISO()]||{};$("#quickFlow").value=r.flow||"none";$("#quickMood").value=r.mood||"";$("#quickSymptoms").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",(r.symptoms||[]).includes(b.dataset.symptom)));}
   function openPrivacy(){$("#privacyDialog").showModal();}
+  function renderRing(){
+      const box=$("#homeRing");if(!box||locked)return;
+      const t=todayISO(),e=estimateCycle(),len=clamp(Math.round(e.typical),15,60),pl=clamp(Number(prefs.periodLength)||5,2,10);
+const S=d=>fmt(d,{month:"short",day:"numeric"}),ps=periodDaySet();
+      let strip="";for(let i=-3;i<=3;i++){const d=addDays(t,i),dt=new Date(d+"T12:00:00");strip+=`<button type="button" class="wk${i===0?" on":""}" data-day="${d}"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`;}
+      let dots="",label="CYCLE",big="Start here",sub="Log your last period start to see your cycle.",nxt="—",ov="—",fw="—";
+      if(e.last){
+        const diff=dayDiff(e.last,t),base=diff>0?Math.floor(diff/len)*len:0,idx=diff>0?diff-base:0;
+        for(let i=0;i<len;i++){const d=addDays(e.last,base+i);let c="n";if(i<pl||ps.has(d))c="p";else{const y=predictedDayType(d);c=y==="ovulation"?"o":y==="fertile"?"f":"n";}
+          const ang=(-90+360*i/len)*Math.PI/180,x=150+128*Math.cos(ang),y2=150+128*Math.sin(ang);
+          dots+=i===idx?`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="15" class="dt"/><text x="${x.toFixed(1)}" y="${(y2+4).toFixed(1)}" class="dn">${idx+1}</text>`:`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="${c==="n"?3.5:6.5}" class="d${c}"/>`;}
+        const ty=predictedDayType(t);
+        label=ps.has(t)||idx<pl?"PERIOD":ty==="ovulation"?"OVULATION":ty==="fertile"?"FERTILE WINDOW":"CYCLE";
+        big="Day "+(idx+1);sub="Estimates only · not contraception";
+        let o=addDays(e.last,base+len-14);if(o<t)o=addDays(o,len);let n=addDays(e.last,base+len);if(n<=t)n=addDays(n,len);
+        nxt=S(n);ov=S(o);fw=S(addDays(o,-5));
+      }
+      box.innerHTML=`<div class="wkstrip">${strip}</div>
+      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><span class="ring-caption">YOUR CYCLE</span></div></div>
+      <button type="button" class="ring-cta" data-go="log">＋ Log today</button>
+      <div class="stat3"><div><i style="background:#fde0ea">●</i><small>Next period</small><b>${nxt}</b></div><div><i style="background:#fdeccb">●</i><small>Ovulation</small><b>${ov}</b></div><div><i style="background:#e3dbfb">●</i><small>Fertile from</small><b>${fw}</b></div></div>
+      <p class="tiny muted" style="text-align:center">${sub}</p>
+      <div class="tiles"><button type="button" data-go="log" class="tile t1"><span class="tile-icon" aria-hidden="true">▤</span><span class="tile-copy"><b>Logs</b><small>Track symptoms &amp; mood</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button><button type="button" data-go="insights" class="tile t2"><span class="tile-icon" aria-hidden="true">⌁</span><span class="tile-copy"><b>Insights</b><small>Patterns over time</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button></div>`;
+  }
+  window.renderRing=renderRing;
+
   function init(){
     observeLanguage();
-    renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();renderCalendar();renderInsights();syncQuickCheckin();applyLanguage();
+    renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();syncQuickCheckin();applyLanguage();
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
     $("#saveQuickCheckin").addEventListener("click",saveQuickCheckin);
@@ -405,8 +449,6 @@
     const initDate=todayISO();if(records[initDate]){$("#quickFlow").value=records[initDate].flow||"none";}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
     window.__flowMateNavBound = true;
-    $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="log")loadLogForm(selectedDate||todayISO());showView(b.dataset.view);}));
-    $$("[data-go]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(selectedDate||todayISO());showView(b.dataset.go);}));
     $$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(todayISO());if(b.dataset.quick==="period"){$('input[name="flow"][value="medium"]').checked=true;}if(b.dataset.quick==="symptoms"){$("#symptomChoices").scrollIntoView({behavior:"smooth",block:"center"});}showView("log");}));
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
     $("#logDate").addEventListener("change",()=>{selectedDate=$("#logDate").value;const r=records[selectedDate];if(r)loadLogForm(selectedDate);});
@@ -440,31 +482,7 @@
     setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#exportJson")||$("#settingsExport");if(b)b.click();},15000);},6000);
 
     /* ---- v1.6 home ring ---- */
-    window.renderRing=function(){
-      const box=$("#homeRing");if(!box||locked)return;
-      const t=todayISO(),e=estimateCycle(),len=clamp(Math.round(e.typical),15,60),pl=clamp(Number(prefs.periodLength)||5,2,10);
-      const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
-      const S=d=>fmt(d,{month:"short",day:"numeric"}),ps=periodDaySet();
-      let strip="";for(let i=-3;i<=3;i++){const d=addDays(t,i),dt=new Date(d+"T12:00:00");strip+=`<button type="button" class="wk${i===0?" on":""}" data-day="${d}"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`;}
-      let dots="",label="CYCLE",big="Start here",sub="Log your last period start to see your cycle.",nxt="—",ov="—",fw="—";
-      if(e.last){
-        const diff=dayDiff(e.last,t),base=diff>0?Math.floor(diff/len)*len:0,idx=diff>0?diff-base:0;
-        for(let i=0;i<len;i++){const d=addDays(e.last,base+i);let c="n";if(i<pl||ps.has(d))c="p";else{const y=predictedDayType(d);c=y==="ovulation"?"o":y==="fertile"?"f":"n";}
-          const ang=(-90+360*i/len)*Math.PI/180,x=150+128*Math.cos(ang),y2=150+128*Math.sin(ang);
-          dots+=i===idx?`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="15" class="dt"/><text x="${x.toFixed(1)}" y="${(y2+4).toFixed(1)}" class="dn">${idx+1}</text>`:`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="${c==="n"?3.5:6.5}" class="d${c}"/>`;}
-        const ty=predictedDayType(t);
-        label=ps.has(t)||idx<pl?"PERIOD":ty==="ovulation"?"OVULATION":ty==="fertile"?"FERTILE WINDOW":"CYCLE";
-        big="Day "+(idx+1);sub="Estimates only · not contraception";
-        let o=addDays(e.last,base+len-14);if(o<t)o=addDays(o,len);let n=addDays(e.last,base+len);if(n<=t)n=addDays(n,len);
-        nxt=S(n);ov=S(o);fw=S(addDays(o,-5));
-      }
-      box.innerHTML=`<p class="greet">${greet} <span>✦</span></p><div class="wkstrip">${strip}</div>
-      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><span class="ring-caption">YOUR CYCLE</span></div></div>
-      <button type="button" class="ring-cta" data-go="log">＋ Log today</button>
-      <div class="stat3"><div><i style="background:#fde0ea">●</i><small>Next period</small><b>${nxt}</b></div><div><i style="background:#fdeccb">●</i><small>Ovulation</small><b>${ov}</b></div><div><i style="background:#e3dbfb">●</i><small>Fertile from</small><b>${fw}</b></div></div>
-      <p class="tiny muted" style="text-align:center">${sub}</p>
-      <div class="tiles"><button type="button" data-go="log" class="tile t1"><span class="tile-icon" aria-hidden="true">▤</span><span class="tile-copy"><b>Logs</b><small>Track symptoms &amp; mood</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button><button type="button" data-go="insights" class="tile t2"><span class="tile-icon" aria-hidden="true">⌁</span><span class="tile-copy"><b>Insights</b><small>Patterns over time</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button></div>`;
-    };
+
     $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day],[data-go]");if(!b)return;try{if(b.dataset.day)selectedDate=b.dataset.day;}catch{}const n=document.querySelector('.nav-item[data-view="'+(b.dataset.go||"log")+'"]');if(n)n.click();});
     window.renderRing();
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
