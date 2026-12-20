@@ -68,7 +68,15 @@
   async function ask(text){text=(text||$("#chatIn").value).trim();if(!text)return;$("#chatIn").value="";$("#chips").hidden=true;bubble("me",text);if(!navigator.onLine)return bubble("ai","I need an internet connection to chat. Everything else in Flow Mate works offline. ");chat.push({role:"user",text});const w=bubble("ai","…");$("#chatSend").disabled=true;try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.slice(-10),context:aiContext()})}),j=await r.json().catch(()=>({error:"unreachable"}));if(!r.ok||!j.reply)throw Object.assign(Error(j.error||"x"),{j});chat.push({role:"model",text:j.reply});w.innerHTML=md(j.reply);}catch(e){chat.pop();w.textContent=e.message==="not set up"?"Flow Mate assistant isn't set up on this site yet.":e.message==="slow down"?"You've reached the hourly limit. Please try again later.":chatErr(e);}$("#chatSend").disabled=false;w.scrollIntoView({block:"end"});}
   function openChat(){$("#assistantHint").textContent="Ask about your cycle, symptoms or the app."; $("#chat").hidden=false;if(!$("#chatLog").children.length)bubble("ai","Hi, I'm **Flow Mate assistant**. Ask me about your cycle, symptoms, or how to get more from Flow Mate. I share general information, not medical advice.");$("#chatIn").focus();}
   function loadRecords(){ try { const x=JSON.parse(localStorage.getItem(STORE_KEY)||"{}"); if(x&&x.enc===1&&x.ct){encBlob=x;locked=true;return {};} return x && typeof x==="object" && !Array.isArray(x) ? x : {}; } catch { return {}; } }
-  function loadPrefs(){ try { return {...{cycleLength:28,periodLength:5,theme:"light",language:"en"},...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}; } catch { return {cycleLength:28,periodLength:5,theme:"light",language:"en"}; } }
+  function loadPrefs(){
+    const defaults={cycleLength:28,periodLength:5,theme:"light",language:"en",fertility:"on"};
+    try{
+      const saved=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");
+      if(!saved||typeof saved!=="object"||Array.isArray(saved))return defaults;
+      delete saved.profilePhone;delete saved.profileEmail;delete saved.palette;delete saved.syncOn;delete saved.lastSync;
+      return {...defaults,...saved};
+    }catch{return defaults;}
+  }
   function saveRecords(){
     if(locked)return Promise.resolve(false);
     const write=async()=>{
@@ -316,7 +324,7 @@
         if(data.formatVersion!==1&&data.formatVersion!==2)throw Error("Unsupported backup version");
         if(!confirm("Importing replaces the current records and ordinary preferences on this device. Your current passcode and encryption settings will be preserved. Continue?"))return;
         const incoming=cleanRecords(data.records);
-        const allowed={cycleLength:28,periodLength:5,theme:"light",language:"en",palette:"plum",fertility:"on",remind:"",aiShare:false,profileName:"",profilePhone:"",profileEmail:""};
+        const allowed={cycleLength:28,periodLength:5,theme:"light",language:"en",fertility:"on",remind:"",aiShare:false,profileName:""};
         const rawPrefs=data.preferences&&typeof data.preferences==="object"&&!Array.isArray(data.preferences)?data.preferences:{};
         const importedPrefs={...allowed,...rawPrefs};
         importedPrefs.cycleLength=clamp(Number(importedPrefs.cycleLength)||28,21,35);
@@ -326,9 +334,7 @@
         importedPrefs.remind=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(importedPrefs.remind)?importedPrefs.remind:"";
         importedPrefs.aiShare=importedPrefs.aiShare===true;
         importedPrefs.profileName=typeof importedPrefs.profileName==="string"?importedPrefs.profileName.slice(0,60):"";
-        importedPrefs.profilePhone=typeof importedPrefs.profilePhone==="string"?importedPrefs.profilePhone.slice(0,32):"";
-        importedPrefs.profileEmail=typeof importedPrefs.profileEmail==="string"?importedPrefs.profileEmail.slice(0,120):"";
-        // Never import device encryption credentials, cloud-sync state, tombstones or arbitrary keys.
+        // Keep device encryption credentials and unrecognized backup fields local.
         const mergedPrefs={...prefs};
         for(const k of Object.keys(allowed))if(k in importedPrefs)mergedPrefs[k]=importedPrefs[k];
         records=incoming;prefs=mergedPrefs;
