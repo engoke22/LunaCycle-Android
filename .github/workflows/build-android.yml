@@ -13,6 +13,9 @@ on:
       - 'app/src/main/assets/www/app.js'
       - 'app/src/main/assets/www/styles.css'
       - 'app/src/main/assets/www/index.html'
+      - 'app/src/main/assets/www/manifest.webmanifest'
+      - 'app/src/main/assets/www/sw.js'
+      - 'app/src/main/assets/www/icons/**'
       - 'app/src/main/java/**'
       - 'app/src/main/res/**'
 permissions:
@@ -29,9 +32,9 @@ jobs:
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
           test -f app/src/main/assets/www/styles.css
-          test ! -f app/src/main/assets/www/manifest.webmanifest
-          test ! -f app/src/main/assets/www/sw.js
-          echo "Building the native Android app assets committed to this branch."
+          test -f app/src/main/assets/www/manifest.webmanifest
+          test -f app/src/main/assets/www/sw.js
+          echo "Building the checked-in Flow Mate Android app and installable offline PWA assets."
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
@@ -43,6 +46,8 @@ jobs:
           assert '$$(".nav-item").forEach' in s
           assert 'function renderRing(){' in s
           assert 'window.renderRing();' in s
+          assert 'beforeinstallprompt' in s
+          assert 'register("./sw.js")' in s
           assert s.index('function renderRing(){') < s.index('function init(){')
           assert s.index('Delegated navigation is registered before init()') < s.index('function init(){')
           print('Navigation selectors and original cycle wheel checks passed.')
