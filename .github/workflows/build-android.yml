@@ -9,7 +9,7 @@ on:
       - '.github/scripts/apply-flowmate-brand.py'
       - '.github/scripts/fix-flowmate-startup.py'
       - '.github/scripts/fix-flowmate-navigation.py'
-      - '.github/scripts/apply-flowmate-elegant-design.py'
+      - '.github/scripts/apply-flowmate-correct-design.py'
       - 'app/src/main/assets/www/app.js'
       - 'app/src/main/assets/www/styles.css'
       - 'app/src/main/assets/www/index.html'
@@ -23,12 +23,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Extract Android project source
+      - name: Verify checked-in Android source
         run: |
-          test -f LunaCycle_Android_Ready_For_GitHub.zip
-          mkdir -p /tmp/flowmate-source
-          unzip -q LunaCycle_Android_Ready_For_GitHub.zip -d /tmp/flowmate-source
-          cp -a /tmp/flowmate-source/lunacycle-upload/. .
+          test -f app/build.gradle.kts
+          test -f app/src/main/assets/www/index.html
+          test -f app/src/main/assets/www/app.js
+          test -f app/src/main/assets/www/styles.css
+          echo "Using the checked-in Android project source; the reference ZIP is not overwriting it."
       - name: Apply existing storage and notification fixes
         run: python3 .github/scripts/apply-runtime-fixes.py
       - name: Apply Flow Mate branding and UI refinements
@@ -37,8 +38,17 @@ jobs:
         run: python3 .github/scripts/fix-flowmate-startup.py
       - name: Repair navigation and restore cycle indicator
         run: python3 .github/scripts/fix-flowmate-navigation.py
-      - name: Apply elegant Flow Mate design
-        run: python3 .github/scripts/apply-flowmate-elegant-design.py
+      - name: Apply careful Flow Mate design without removing original features
+        run: python3 .github/scripts/apply-flowmate-correct-design.py
+      - name: Save corrected app source back to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/www/index.html app/src/main/assets/www/app.js app/src/main/assets/www/styles.css
+          if ! git diff --cached --quiet; then
+            git commit -m "Refine Flow Mate home and settings while preserving features"
+            git push
+          fi
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
