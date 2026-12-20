@@ -12,11 +12,11 @@ import android.os.Build
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        val channelId = "lunacycle_daily_reminders"
+        val channelId = "flowmate_daily_reminders"
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(channelId, "Daily cycle reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Private daily reminders from LunaCycle"
+                description = "Private daily reminders from Flow Mate"
             })
         }
         if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
@@ -24,7 +24,7 @@ class ReminderReceiver : BroadcastReceiver() {
             val builder = if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(context, channelId) else android.app.Notification.Builder(context)
             val notification = builder
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("LunaCycle")
+                .setContentTitle("Flow Mate")
                 .setContentText("A gentle reminder to check in with your cycle journal.")
                 .setContentIntent(open).setAutoCancel(true).build()
             manager.notify(1701, notification)
