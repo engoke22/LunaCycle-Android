@@ -8,6 +8,11 @@ on:
       - '.github/workflows/build-android.yml'
       - '.github/scripts/apply-flowmate-brand.py'
       - '.github/scripts/fix-flowmate-startup.py'
+      - 'app/src/main/assets/www/app.js'
+      - 'app/src/main/assets/www/styles.css'
+      - 'app/src/main/assets/www/index.html'
+      - 'app/src/main/java/**'
+      - 'app/src/main/res/**'
 permissions:
   contents: write
 jobs:
