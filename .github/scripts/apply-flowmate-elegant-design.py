@@ -41,13 +41,8 @@ html = html.replace("Export a backup to keep your history safe.", "Revisit your 
 html = html.replace(">Get started</button>", ">Start tracking</button>")
 html = html.replace("Control your data and experience.", "Make Flow Mate feel right for the way you track.")
 
-# Remove the earlier temporary heading treatment before adding the final grouped cards.
-for old_heading in [
-    '          <div class="settings-section-label"><span class="settings-section-icon">A</span><div><strong>Cycle preferences</strong><small>Personalise your cycle estimates and appearance.</small></div></div>\\n',
-    '          <div class="settings-section-label"><span class="settings-section-icon">♡</span><div><strong>Reminders &amp; privacy</strong><small>Protect your records and choose when to check in.</small></div></div>\\n',
-    '          <div class="settings-section-label"><span class="settings-section-icon">✳</span><div><strong>Tracking options</strong><small>Choose which cycle details appear in the app.</small></div></div>\\n'
-]:
-    html = html.replace(old_heading, "")
+# Remove temporary headings from the earlier design iteration before adding the final groups.
+html = re.sub(r'<div class="settings-section-label">.*?</div></div>\s*', "", html, flags=re.S)
 
 # Divide the existing Settings controls into clear groups without changing any IDs.
 if "settings-group-heading" not in html:
