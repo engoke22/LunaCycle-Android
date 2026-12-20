@@ -386,7 +386,6 @@
     if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
       navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support could not be enabled.",error));
     }
-    }
     $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
