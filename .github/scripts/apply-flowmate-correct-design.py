@@ -84,6 +84,8 @@ old_start = 'box.innerHTML=' + tick + '<p class="greet">' + dollar + '{greet} <s
 new_start = 'box.innerHTML=' + tick + '<div class="wkstrip">' + dollar + '{strip}</div>'
 js = js.replace(old_start, new_start)
 js = js.replace('<em>☾ ♡</em>', '<em>CYCLE DAY</em>')
+js = js.replace('<em>✦ ♡</em>', '<em>CYCLE DAY</em>')
+js = js.replace('<em>♡</em>', '<em>CYCLE DAY</em>')
 js = js.replace('$("#assistantHint").textContent="Here to help you understand your cycle."; ', '$("#assistantHint").textContent="Ask about your cycle, symptoms or the app."; ')
 js = js.replace('$("#askFab").textContent="✦"', '$("#askFab").textContent="?"')
 js = js.replace('$("#askFab").textContent="☾"', '$("#askFab").textContent="?"')
