@@ -379,7 +379,6 @@
     const closeDelete=()=>$("#deleteDialog").close();$("#deleteCancel").addEventListener("click",closeDelete);$("#deleteKeep").addEventListener("click",closeDelete);
     $("#deleteConfirm").addEventListener("click",async()=>{vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};await saveRecords();savePrefs();closeDelete();renderAll();toast("All data on this device has been deleted.");});
     $("#privacyBtn").addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
-    }
     $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
