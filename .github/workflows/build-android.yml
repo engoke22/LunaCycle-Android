@@ -9,6 +9,7 @@ on:
       - '.github/scripts/apply-flowmate-brand.py'
       - '.github/scripts/fix-flowmate-startup.py'
       - '.github/scripts/fix-flowmate-navigation.py'
+      - '.github/scripts/apply-flowmate-elegant-design.py'
       - 'app/src/main/assets/www/app.js'
       - 'app/src/main/assets/www/styles.css'
       - 'app/src/main/assets/www/index.html'
@@ -36,6 +37,8 @@ jobs:
         run: python3 .github/scripts/fix-flowmate-startup.py
       - name: Repair navigation and restore cycle indicator
         run: python3 .github/scripts/fix-flowmate-navigation.py
+      - name: Apply elegant Flow Mate design
+        run: python3 .github/scripts/apply-flowmate-elegant-design.py
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
