@@ -386,7 +386,7 @@
   window.renderRing=renderRing;
   function init(){
     observeLanguage();
-    renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();syncQuickCheckin();applyLanguage();
+    renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();applyLanguage();
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
     $("#themeToggle").addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
@@ -426,11 +426,11 @@
     let deferredInstall=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(!localStorage.getItem("lunacycle.install.dismissed"))setTimeout(()=>bar("Install Flow Mate for quick, offline access.","Install",async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice;}catch{}deferredInstall=null;},12000),4000);});
     $("#deleteDay").addEventListener("click",()=>{const d=selectedDate,snap=records[d]?JSON.parse(JSON.stringify(records[d])):null;setTimeout(()=>{if(snap&&!records[d])bar("Entry deleted.","Undo",async()=>{records[d]=snap;await saveRecords();renderAll();},7000);},80);},true);
     const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));$("#settingsExport").addEventListener("click",stamp);
-    setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#exportJson")||$("#settingsExport");if(b)b.click();},15000);},6000);
+    setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#settingsExport");if(b)b.click();},15000);},6000);
 
     /* ---- v1.6 home ring ---- */
 
-    $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day],[data-go]");if(!b)return;try{if(b.dataset.day)selectedDate=b.dataset.day;}catch{}const n=document.querySelector('.nav-item[data-view="'+(b.dataset.go||"log")+'"]');if(n)n.click();});
+    $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day],[data-go]");if(!b)return;if(b.dataset.day){selectedDate=b.dataset.day;currentMonth=parseDate(selectedDate);showView("calendar");return;}if(b.dataset.go){loadLogForm(selectedDate||todayISO());showView(b.dataset.go);}});
     window.renderRing();
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
     if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("#installBtn").hidden=false;
