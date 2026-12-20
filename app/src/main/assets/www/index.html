@@ -33,20 +33,20 @@
 </section>
 
       <section id="calendar" class="view">
-        <div class="page-title"><p class="eyebrow">YOUR HISTORY</p><h1>Cycle calendar</h1><p class="muted">Select a day to view or add a record.</p></div>
+        <div class="page-title"><h1>Cycle calendar</h1><p class="muted">Select a day to view or add a record.</p></div>
         <article class="panel">
-          <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month">‹</button><h2 id="monthTitle">Month Year</h2><button class="round-btn" id="nextMonth" aria-label="Next month">›</button></div>
+          <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="monthTitle">Month Year</h2><button class="round-btn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
           <div class="calendar-grid weekday-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
           <div class="calendar-grid" id="calendarGrid"></div><div class="legend" aria-label="Calendar legend"><span><i></i>Period</span><span><i></i>Predicted</span><span><i></i>Fertile estimate</span><span><i></i>Today</span></div>
           <div class="legend"><span><i class="legend-dot period-dot"></i>Period logged</span><span><i class="legend-dot predicted-dot"></i>Estimated period</span><span><i class="legend-dot fertile-dot"></i>Estimated fertile window</span></div>
         </article>
-        <article class="panel selected-day"><div><p class="eyebrow">SELECTED DAY</p><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
-        <div class="section-heading"><div><p class="eyebrow">RECENT CYCLES</p><h2>History</h2></div></div>
+        <article class="panel selected-day"><div><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
+        <div class="section-heading"><div><h2>History</h2></div></div>
         <div id="cycleHistory" class="history-list"></div>
       </section>
 
       <section id="log" class="view">
-        <div class="page-title"><p class="eyebrow">DAILY CHECK-IN</p><h1>Log your day</h1><p class="muted">Your entries stay on this device.</p></div>
+        <div class="page-title"><h1>Log your day</h1><p class="muted">Your entries stay on this device.</p></div>
         <form id="logForm" class="panel form-panel">
           <label>Date<input id="logDate" type="date" required></label>
           <div class="form-divider"></div>
@@ -117,17 +117,17 @@
       <div class="setting-line"><span><strong>Passcode</strong><small>Encrypt records on this device.</small></span><button type="button" id="pinSet" class="secondary small">Set passcode</button></div><p id="notificationNote" class="settings-note"></p></section>
     <section class="settings-section"><h2>Data and backup</h2><p class="settings-note">Your records stay on this device. Keep a private backup before changing phones or clearing app data.</p><div class="backup-actions"><button id="settingsExport" class="secondary" type="button">Export backup</button><label class="secondary file-label">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div><p id="backupNote" class="settings-note"></p></section>
     <section class="settings-section danger-zone"><h2>Delete data</h2><p class="settings-note">Permanently remove records and preferences from this device.</p><button id="deleteAll" class="danger" type="button">Delete all data</button></section>
-    <section class="settings-section"><h2>About Flow Mate</h2><p class="settings-note">Cycle tracking and education. Estimates only, not contraception or a diagnosis.</p><button id="aboutPrivacy" class="text-btn" type="button">Privacy information</button></section>
+    <section class="settings-section"><h2>About Flow Mate</h2><p class="settings-note">Private cycle tracking for everyday wellbeing.</p><button id="aboutPrivacy" class="text-btn" type="button">Privacy information</button></section>
   </article>
 </section>
 
       <section id="learn" class="view">
-        <div class="page-title"><p class="eyebrow">LEARN WITH CARE</p><h1>Health learning centre</h1><p class="muted">Clear, gentle education. Not a diagnosis.</p></div>
-        <article class="panel learn-card"><p class="eyebrow">01 · THE MENSTRUAL CYCLE</p><h2>What is a cycle?</h2><p>A menstrual cycle is counted from the first day of one period to the first day of the next. Cycle length and bleeding can vary between people and from month to month.</p><p class="tiny muted">Track your own dates rather than assuming every cycle is 28 days.</p></article>
-        <article class="panel learn-card"><p class="eyebrow">02 · SYMPTOMS</p><h2>Understanding symptoms</h2><p>Cramps, headaches, changes in mood, bloating and fatigue can occur around menstruation. A diary can help you describe patterns to a healthcare professional, but it cannot identify the cause on its own.</p><p class="tiny muted">Seek medical advice if symptoms are new, persistent, worsening or interfere with daily activities.</p></article>
-        <article class="panel learn-card"><p class="eyebrow">03 · FERTILITY</p><h2>Fertility estimates have limits</h2><p>Ovulation timing can shift even in people with usually regular cycles. Calendar predictions cannot reliably identify every fertile day and should not be used as contraception or to confirm pregnancy.</p><p class="tiny muted">If pregnancy is possible and a period is late, consider an appropriate pregnancy test.</p></article>
-        <article class="panel learn-card"><p class="eyebrow">04 · WHEN TO GET HELP</p><h2>Know when to seek care</h2><p>Consider speaking with a qualified clinician about repeated major cycle changes, bleeding between periods, or pain that disrupts daily life. Seek urgent care for severe sudden pelvic pain, faintness with very heavy bleeding, or possible pregnancy with pain or bleeding.</p></article>
-        <article class="panel learn-card"><p class="eyebrow">05 · RECORDS & PRIVACY</p><h2>Your health data belongs to you</h2><p>Keep backups somewhere private. Exported reports and JSON files may be readable by anyone who can access them unless you choose encrypted backup. Never share your passcode or backup passphrase.</p></article>
+        <div class="page-title"><h1>Health learning centre</h1><p class="muted">Clear information about periods and cycle health.</p></div>
+        <article class="panel learn-card"><h2>What is a cycle?</h2><p>A menstrual cycle is counted from the first day of one period to the first day of the next. Cycle length and bleeding can vary between people and from month to month.</p><p class="tiny muted">Track your own dates rather than assuming every cycle is 28 days.</p></article>
+        <article class="panel learn-card"><h2>Understanding symptoms</h2><p>Cramps, headaches, changes in mood, bloating and fatigue can occur around menstruation. A diary can help you describe patterns to a healthcare professional, but it cannot identify the cause on its own.</p><p class="tiny muted">Seek medical advice if symptoms are new, persistent, worsening or interfere with daily activities.</p></article>
+        <article class="panel learn-card"><h2>Fertility estimates have limits</h2><p>Ovulation timing can shift even in people with usually regular cycles. Calendar predictions cannot reliably identify every fertile day and should not be used as contraception or to confirm pregnancy.</p><p class="tiny muted">If pregnancy is possible and a period is late, consider an appropriate pregnancy test.</p></article>
+        <article class="panel learn-card"><h2>Know when to seek care</h2><p>Consider speaking with a qualified clinician about repeated major cycle changes, bleeding between periods, or pain that disrupts daily life. Seek urgent care for severe sudden pelvic pain, faintness with very heavy bleeding, or possible pregnancy with pain or bleeding.</p></article>
+        <article class="panel learn-card"><h2>Your health data belongs to you</h2><p>Keep backups somewhere private. Exported reports and JSON files may be readable by anyone who can access them unless you choose encrypted backup. Never share your passcode or backup passphrase.</p></article>
         <p class="tiny muted">Educational content only. This learning centre is not a substitute for personalized medical advice.</p>
       </section>
     </main>
@@ -143,7 +143,7 @@
 
   <dialog id="deleteDialog" class="modal confirm-dialog"><div class="modal-head"><div><h2>Delete all data?</h2></div><button class="round-btn" id="deleteCancel" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><p>This permanently removes your cycle records and preferences from this device. Export a backup first if you may need them.</p><div class="confirm-actions"><button id="deleteKeep" class="secondary" type="button">Keep my data</button><button id="deleteConfirm" class="danger" type="button">Delete everything</button></div></dialog>
 <dialog id="privacyDialog" class="modal">
-    <div class="modal-head"><div><p class="eyebrow">YOUR PRIVACY MATTERS</p><h2>Private by design</h2></div><button class="round-btn" id="closePrivacy" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="modal-head"><div><h2>Private by design</h2></div><button class="round-btn" id="closePrivacy" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <p>Flow Mate stores your cycle entries and preferences on this device. It does not require an account. If you use the assistant, your message is sent online to generate a reply.</p>
     <ul><li>Anyone who can unlock your device or browser profile may be able to access records.</li><li>Exported files and reports are not encrypted automatically. Store them carefully.</li><li>Browser storage can be removed by device or browser cleanup. Keep a backup if you need one.</li><li>Use a screen lock and avoid shared devices for sensitive records.</li></ul>
     <p class="notice-line">Cycle estimates are not contraception or a diagnosis.</p>
