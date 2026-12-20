@@ -251,7 +251,7 @@
     $("#healthInsights").innerHTML=notes.map(([t,b])=>'<div class="health-note"><strong>'+escapeHTML(t)+'</strong><small>'+escapeHTML(b)+'</small></div>').join("");
     renderTrends();
     const e=estimateCycle();$("#fertilityPanel").hidden=prefs.fertility==="off";
-    $("#fertilityText").textContent=e.last?"A broad calendar estimate places a possible fertile window around "+fmt(addDays(e.next,-18))+"–"+fmt(addDays(e.next,-10))+". Timing can vary and this estimate cannot prevent pregnancy or confirm ovulation.":"Add period start dates to see a broad calendar estimate.";
+    $("#fertilityText").textContent=e.last?"A broad calendar estimate places a possible fertile window around "+fmt(addDays(e.next,-18))+"–"+fmt(addDays(e.next,-10))+". Timing can vary from cycle to cycle.":"Add period start dates to see a broad calendar estimate.";
   }
   function renderSettings(){
     $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";
@@ -264,7 +264,7 @@
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
     $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,active=(prefs[key]||(key==="theme"?"light":"en"))===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
-  function exportBackup(){
+  async function exportBackup(){
     try{
       const safePrefs={...prefs};
       // Security credentials are device-specific and must never be copied into an ordinary backup.
