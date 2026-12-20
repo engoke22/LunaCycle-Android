@@ -6,23 +6,15 @@
   <meta name="theme-color" content="#6f3d63">
   <meta name="description" content="A private, on-device menstrual cycle tracker and health journal.">
   <title>Flow Mate — Cycle tracking, made clear</title>
-  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flow Mate">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></div>
-  <div id="lock" hidden><div class="lockbox"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
+  <div id="lock" hidden><div class="lock-card"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
   <p id="startupNotice" role="alert" hidden ></p>
   <div class="app-shell">
     <header class="topbar"><a class="brand" href="#home" aria-label="Flow Mate home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4c7 8 12 13 12 20a12 12 0 1 1-24 0C8 17 13 12 20 4Z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 13c-4 5-6 8-6 12a6 6 0 0 0 12 0c0-4-2-7-6-12Z" fill="currentColor" opacity=".18"/></svg></span><span><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></span></a><div class="top-actions">
 <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
-<button id="installBtn" class="icon-btn" hidden aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></button>
 <button id="assistantBtn" class="icon-btn" type="button" aria-label="Open cycle assistant" title="Cycle assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></button>
 <button id="privacyBtn" class="icon-btn" aria-label="Privacy information" title="Privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button></div></header>
 
@@ -146,13 +138,13 @@
 <dialog id="privacyDialog" class="modal">
     <div class="modal-head"><div><h2>Private by design</h2></div><button class="round-btn" id="closePrivacy" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <p>Flow Mate stores your cycle entries and preferences on this device. It does not require an account. If you use the assistant, your message is sent online to generate a reply.</p>
-    <ul><li>Anyone who can unlock your device or browser profile may be able to access records.</li><li>Exported files and reports are not encrypted automatically. Store them carefully.</li><li>Browser storage can be removed by device or browser cleanup. Keep a backup if you need one.</li><li>Use a screen lock and avoid shared devices for sensitive records.</li></ul>
+    <ul><li>Anyone who can unlock your device may be able to access records.</li><li>Exported files and reports are not encrypted automatically. Store them carefully.</li><li>App data may be removed if the app is uninstalled or its storage is cleared. Keep a private backup.</li><li>Use a screen lock and avoid shared devices for sensitive records.</li></ul>
     <p class="notice-line">Cycle estimates are not contraception or a diagnosis.</p>
     <button class="primary full" id="privacyOkay">Got it</button>
   </dialog>
   <dialog id="welcomeDialog" class="modal welcome-dialog"><div class="welcome-logo"><span class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1.8 3.8 3 4.6 7 4-1.2 3.5-.5 5.2 3 6-3.8 1.8-4.6 3-4 7-3.5-1.2-5.2-.5-6 3-1.8-3.8-3-4.6-7-4 1.2-3.5.5-5.2-3-6 3.8-1.8 4.6-3 4-7 3.5 1.2 5.2.5 6-3Z" fill="currentColor"/></svg></span><h2>Welcome to Flow Mate</h2><p class="muted">A private place to keep track of your periods, symptoms and cycle patterns.</p></div><ul><li>Add the first day of your most recent period.</li><li>Note symptoms, mood or anything you want to remember.</li><li>Return to your calendar and insights as your history grows.</li></ul><div class="welcome-profile"><label>Preferred name <span class="optional">optional</span><input id="welcomeName" type="text" maxlength="60" autocomplete="given-name" placeholder="Your name"></label></div><p class="notice-line">Estimates only, not contraception or a diagnosis.</p><button id="welcomeStart" class="primary full" type="button">Get started</button><label class="tiny"><input id="welcomeDontShow" type="checkbox"> Don't show this introduction again</label></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <div id="actionBar" role="status" aria-live="polite" hidden><span id="actionMsg"></span><button type="button" id="actionBtn"></button></div><div id="offlinePill" role="status" hidden>Offline · data stays on this device</div>
+  <div id="actionBar" role="status" aria-live="polite" hidden><span id="actionMsg"></span><button type="button" id="actionBtn"></button></div>
   <script src="./app.js" defer></script>
 
   <div id="chat" hidden><div class="chatbox"><header><div><strong>Flow Mate assistant</strong><small id="assistantHint"></small></div><button id="chatClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="chatLog"></div>
