@@ -29,7 +29,7 @@
         <article class="panel">
           <div class="calendar-head"><button class="round-btn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="monthTitle">Month Year</h2><button class="round-btn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
           <div class="calendar-grid weekday-row"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-          <div class="calendar-grid" id="calendarGrid"></div><div class="legend" aria-label="Calendar legend"><span><i></i>Period</span><span><i></i>Predicted</span><span><i></i>Fertile estimate</span><span><i></i>Today</span></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
           <div class="legend"><span><i class="legend-dot period-dot"></i>Period logged</span><span><i class="legend-dot predicted-dot"></i>Estimated period</span><span><i class="legend-dot fertile-dot"></i>Estimated fertile window</span></div>
         </article>
         <article class="panel selected-day"><div><h2 id="selectedDateTitle">Today</h2><p id="selectedDaySummary" class="muted">No entry yet.</p></div><div><button id="deleteDay" class="secondary small" hidden>Delete</button><button id="logSelectedDay" class="primary small">Log this day</button></div></article>
@@ -121,7 +121,7 @@
         <article class="panel learn-card"><h2>Fertility estimates have limits</h2><p>Ovulation timing can shift even in people with usually regular cycles. Calendar predictions cannot reliably identify every fertile day and should not be used as contraception or to confirm pregnancy.</p><p class="tiny muted">If pregnancy is possible and a period is late, consider an appropriate pregnancy test.</p></article>
         <article class="panel learn-card"><h2>Know when to seek care</h2><p>Consider speaking with a qualified clinician about repeated major cycle changes, bleeding between periods, or pain that disrupts daily life. Seek urgent care for severe sudden pelvic pain, faintness with very heavy bleeding, or possible pregnancy with pain or bleeding.</p></article>
         <article class="panel learn-card"><h2>Your health data belongs to you</h2><p>Keep backups somewhere private. Exported reports and JSON files may be readable by anyone who can access them unless you choose encrypted backup. Never share your passcode or backup passphrase.</p></article>
-        <p class="tiny muted">Educational content only. This learning centre is not a substitute for personalized medical advice.</p>
+        
       </section>
     </main>
 
@@ -139,7 +139,7 @@
     <div class="modal-head"><div><h2>Private by design</h2></div><button class="round-btn" id="closePrivacy" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <p>Flow Mate stores your cycle entries and preferences on this device. It does not require an account. If you use the assistant, your message is sent online to generate a reply.</p>
     <ul><li>Anyone who can unlock your device may be able to access records.</li><li>Exported files and reports are not encrypted automatically. Store them carefully.</li><li>App data may be removed if the app is uninstalled or its storage is cleared. Keep a private backup.</li><li>Use a screen lock and avoid shared devices for sensitive records.</li></ul>
-    <p class="notice-line">Cycle estimates are not contraception or a diagnosis.</p>
+    <p class="notice-line">Estimates only, not contraception or a diagnosis.</p>
     <button class="primary full" id="privacyOkay">Got it</button>
   </dialog>
   <dialog id="welcomeDialog" class="modal welcome-dialog"><div class="welcome-logo"><span class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1.8 3.8 3 4.6 7 4-1.2 3.5-.5 5.2 3 6-3.8 1.8-4.6 3-4 7-3.5-1.2-5.2-.5-6 3-1.8-3.8-3-4.6-7-4 1.2-3.5.5-5.2-3-6 3.8-1.8 4.6-3 4-7 3.5 1.2 5.2.5 6-3Z" fill="currentColor"/></svg></span><h2>Welcome to Flow Mate</h2><p class="muted">A private place to keep track of your periods, symptoms and cycle patterns.</p></div><ul><li>Add the first day of your most recent period.</li><li>Note symptoms, mood or anything you want to remember.</li><li>Return to your calendar and insights as your history grows.</li></ul><div class="welcome-profile"><label>Preferred name <span class="optional">optional</span><input id="welcomeName" type="text" maxlength="60" autocomplete="given-name" placeholder="Your name"></label></div><p class="notice-line">Estimates only, not contraception or a diagnosis.</p><button id="welcomeStart" class="primary full" type="button">Get started</button><label class="tiny"><input id="welcomeDontShow" type="checkbox"> Don't show this introduction again</label></dialog>
