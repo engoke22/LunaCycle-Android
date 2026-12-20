@@ -402,7 +402,7 @@
 
     /* ---- v1.6 home ring ---- */
 
-    $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day],[data-go]");if(!b)return;if(b.dataset.day){selectedDate=b.dataset.day;currentMonth=parseDate(selectedDate);showView("calendar");return;}if(b.dataset.go){loadLogForm(selectedDate||todayISO());showView(b.dataset.go);}});
+    $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day]");if(!b)return;selectedDate=b.dataset.day;currentMonth=parseDate(selectedDate);showView("calendar");});
     window.renderRing();
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
     if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("#installBtn").hidden=false;
