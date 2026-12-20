@@ -61,6 +61,10 @@ if "settings-group-heading" not in html:
             raise SystemExit("Could not organise Settings: missing " + marker[:70])
         html = html.replace(marker, replacement, 1)
 
+html = html.replace('<div class="insight-icon">✦</div>', '<div class="insight-icon" aria-hidden="true">i</div>')
+html = html.replace('<span class="quick-icon lilac">✧</span>', '<span class="quick-icon lilac" aria-hidden="true">⊙</span>')
+html = html.replace('<span class="quick-icon peach">☷</span>', '<span class="quick-icon peach" aria-hidden="true">▤</span>')
+html = html.replace('<span>⚙</span>', '<span>⚙︎</span>')
 html = html.replace("LunaCycle", "Flow Mate").replace("Lunar AI assistant", "Flow Mate assistant")
 html = html.replace("Tell me a moon fact", "How does my cycle work?")
 html = html.replace('id="moonLine"', 'id="assistantHint"')
@@ -106,6 +110,7 @@ js = js.replace("🌡️ BBT shift detected.", "BBT shift detected.")
 js = js.replace("Please try again in a moment. 🌙", "Please try again in a moment.")
 js = js.replace("Everything else in Flow Mate works offline. 🌙", "Everything else in Flow Mate works offline.")
 js = js.replace("LunaCycle", "Flow Mate").replace("Lunar AI assistant", "Flow Mate assistant")
+js = js.replace("✦", "")
 js = js.replace("Tell me a moon fact", "How does my cycle work?")
 
 for glyph in ["☾", "☽", "🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘", "🌙", "🌡️", "🌡"]:
