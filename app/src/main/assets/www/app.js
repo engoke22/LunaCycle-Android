@@ -74,7 +74,7 @@
       const saved=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");
       if(!saved||typeof saved!=="object"||Array.isArray(saved))return defaults;
       delete saved.profilePhone;delete saved.profileEmail;delete saved.palette;delete saved.syncOn;delete saved.lastSync;
-      return {...defaults,...saved};
+      const clean={...defaults,...saved};localStorage.setItem(PREF_KEY,JSON.stringify(clean));return clean;
     }catch{return defaults;}
   }
   function saveRecords(){
