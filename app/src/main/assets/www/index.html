@@ -6,15 +6,19 @@
   <meta name="theme-color" content="#6f3d63">
   <meta name="description" content="A private, on-device menstrual cycle tracker and health journal.">
   <title>Flow Mate — Cycle tracking, made clear</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></div>
-  <div id="lock" hidden><div class="lock-card"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
+  <div id="lock" hidden><div class="lockbox"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
   <p id="startupNotice" role="alert" hidden ></p>
   <div class="app-shell">
     <header class="topbar"><a class="brand" href="#home" aria-label="Flow Mate home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4c7 8 12 13 12 20a12 12 0 1 1-24 0C8 17 13 12 20 4Z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 13c-4 5-6 8-6 12a6 6 0 0 0 12 0c0-4-2-7-6-12Z" fill="currentColor" opacity=".18"/></svg></span><span><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></span></a><div class="top-actions">
-<button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button id="installBtn" class="icon-btn" type="button" hidden aria-label="Install Flow Mate" title="Install Flow Mate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></button>
 <button id="assistantBtn" class="icon-btn" type="button" aria-label="Open cycle assistant" title="Cycle assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></button>
 <button id="privacyBtn" class="icon-btn" aria-label="Privacy information" title="Privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button></div></header>
 
