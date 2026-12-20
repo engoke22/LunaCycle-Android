@@ -58,8 +58,8 @@ if s.rstrip().endswith("init();\n})();"):
     if (notice) { notice.hidden = false; notice.textContent = "Flow Mate could not finish loading. Please close and reopen the app."; }
   }
 })();""", 1)
-else:
-    raise SystemExit("Expected app.js init footer not found; refusing unsafe patch.")
+elif "try {\n    init();\n  } catch (error)" not in s:
+    raise SystemExit("Could not identify the app.js initialisation footer.")
 p.write_text(s, encoding="utf-8")
 
 # Add a compact, accessible startup message for any caught initialisation failure.
