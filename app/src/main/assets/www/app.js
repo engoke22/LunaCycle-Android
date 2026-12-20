@@ -45,37 +45,11 @@
   function cleanRecords(o){const out={},FL=["none","spotting","light","medium","heavy"],today=todayISO();for(const [k,r] of Object.entries(o||{})){if(!validDateKey(k)||k>today||!r||typeof r!=="object"||Array.isArray(r))continue;out[k]={flow:FL.includes(r.flow)?r.flow:"none",symptoms:Array.isArray(r.symptoms)?r.symptoms.filter(x=>typeof x==="string").slice(0,30):[],mood:typeof r.mood==="string"?r.mood.slice(0,30):"",pain:Number.isInteger(r.pain)&&r.pain>=0&&r.pain<=4?r.pain:null,sleep:Number.isFinite(r.sleep)&&r.sleep>=0&&r.sleep<=24?r.sleep:null,bbt:Number.isFinite(r.bbt)&&r.bbt>=34&&r.bbt<=40?r.bbt:null,meds:typeof r.meds==="string"?r.meds.slice(0,120):"",notes:typeof r.notes==="string"?r.notes.slice(0,1200):"",updatedAt:typeof r.updatedAt==="string"?r.updatedAt:new Date().toISOString()};}return out;}
   function tomb(d){prefs.tombs=prefs.tombs||{};prefs.tombs[d]=new Date().toISOString();savePrefs();}
   function renderAll(){renderSettings();renderHome();window.renderRing&&window.renderRing();renderCalendar();renderInsights();applyLanguage();}
-  let syncPass=null,syncTimer=null;
   const te=new TextEncoder(),b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s);},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const pkey=(p,use)=>crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",false,use);
-  async function syncId(p){const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:te.encode("lunacycle-sync-id-v1"),iterations:250000},await pkey(p,["deriveBits"]),256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");}
   async function aesKey(p,salt){return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:250000},await pkey(p,["deriveKey"]),{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
   async function seal(p,obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await aesKey(p,salt),te.encode(JSON.stringify(obj))));return {v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)};}
   async function unseal(p,blob){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(blob.iv)},await aesKey(p,unb64(blob.salt)),unb64(blob.ct));return JSON.parse(new TextDecoder().decode(pt));}
-  function mergeData(a,ta,b,tb){const t={...ta};for(const k in tb)if(!t[k]||tb[k]>t[k])t[k]=tb[k];const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k],y=b[k],r=!x?y:!y?x:((y.updatedAt||"")>(x.updatedAt||"")?y:x);if(t[k]&&t[k]>=(r.updatedAt||""))continue;out[k]=r;}return {records:out,tombs:t};}
-  async function syncNow(manual){if(locked)return;
-    const pass=$("#syncPass").value||syncPass;
-    if(!navigator.onLine){if(manual)toast("You're offline. Sync runs when you're back online.");return;}
-    if(!pass||pass.length<12){if(manual)toast("Enter a sync passphrase of at least 12 characters.");return;}
-    try{
-      syncPass=pass;const id=await syncId(pass),url="/api/sync?id="+id;
-      const r=await fetch(url,{cache:"no-store"});let remote={records:{},tombs:{}};
-      if(r.ok)remote=await unseal(pass,await r.json());else if(r.status!==404)throw Error("S"+r.status);
-      const m=mergeData(records,prefs.tombs||{},cleanRecords(remote.records),remote.tombs||{});
-      records=m.records;prefs.tombs=m.tombs;prefs.syncOn=true;
-      const p=await fetch(url,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(await seal(pass,{records,tombs:prefs.tombs}))});
-      if(!p.ok)throw Error("S"+p.status);
-      prefs.lastSync=new Date().toISOString();const saved=await saveRecords();if(!saved)throw Error("LOCAL_SAVE");savePrefs();$("#syncPass").value="";renderAll();toast("Synced (end-to-end encrypted).");
-    }catch(err){toast(err.message==="S503"?"Cloud sync isn't set up on this site yet.":err.name==="OperationError"?"Could not decrypt the cloud copy.":err.message==="LOCAL_SAVE"?"Cloud sync completed, but local saving failed. Check storage and restore from backup if needed.":"Sync failed. Check your connection and try again.");}
-  }
-  function maybeSync(){if(syncPass&&navigator.onLine){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),1500);}}
-  async function syncOff(){
-    const pass=$("#syncPass").value||syncPass;
-    if(!pass)return toast("Enter your passphrase to delete the cloud copy.");
-    if(!navigator.onLine)return toast("Go online to delete the cloud copy.");
-    if(!confirm("Delete the encrypted cloud copy? Data on this device is kept."))return;
-    try{const r=await fetch("/api/sync?id="+await syncId(pass),{method:"DELETE"});if(!r.ok)throw Error();prefs.syncOn=false;delete prefs.lastSync;syncPass=null;$("#syncPass").value="";savePrefs();renderSettings();toast("Cloud copy deleted.");}catch{toast("Could not delete the cloud copy.");}
-  }
   const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,"0")).join("");
   async function pinHash(pin,salt){return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb64(salt),iterations:200000},await pkey(pin,["deriveBits"]),256));}
   function showLock(){if(!prefs.pinHash&&!prefs.encSalt)return;if(prefs.encSalt&&!locked){locked=true;wq=wq.then(()=>{encBlob=JSON.parse(localStorage.getItem(STORE_KEY));records={};vault=null;renderAll();});}$("#lock").hidden=false;$("#lockPin").value="";$("#lockPin").focus();}
@@ -245,7 +219,7 @@
     const mood=$("#mood").value,pain=$("#pain").value,notes=$("#notes").value.trim(),sleep=$("#sleep").value,bbt=$("#bbt").value,meds=$("#meds").value.trim();
     if(flow==="none"&&!symptoms.length&&!mood&&pain===""&&!notes&&!sleep&&!bbt&&!meds){delete records[date];tomb(date);}
     else records[date]={flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
-    try{const saved=await saveRecords();if(!saved)return;maybeSync();selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();showView("home");}
+    try{const saved=await saveRecords();if(!saved)return;selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();showView("home");}
     catch(err){toast("Could not save. Your browser storage may be full.");}
   }
   function renderInsights(){
@@ -364,13 +338,6 @@
     };
     reader.onerror=()=>toast("Could not read that backup file.");reader.readAsText(file);
   }
-  async function saveQuickCheckin(){
-    const d=todayISO(), old=records[d]||{flow:"none",symptoms:[],mood:"",pain:null,sleep:null,bbt:null,meds:"",notes:""};
-    const picked=$$("#quickSymptoms button.selected").map(b=>b.dataset.symptom), flow=$("#quickFlow").value, mood=$("#quickMood").value;
-    const merged={...old,flow,symptoms:[...new Set([...(old.symptoms||[]).filter(s=>!["Cramps","Fatigue","Headache","Low mood","Bloating"].includes(s)),...picked])],mood:mood||old.mood||"",updatedAt:new Date().toISOString()};
-    if(flow==="none"&&!merged.symptoms.length&&!merged.mood&&!merged.notes&&!merged.meds&&merged.pain==null&&merged.sleep==null&&merged.bbt==null){delete records[d];}else records[d]=merged;
-    const ok=await saveRecords();if(!ok)return;maybeSync();renderAll();toast("Today's check-in saved.");
-  }
   function openPrivacy(){$("#privacyDialog").showModal();}
   function renderRing(){
     const box=$("#homeRing");if(!box||locked)return;
@@ -433,8 +400,8 @@
     window.renderRing();
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
     if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("#installBtn").hidden=false;
-    $("#deleteDay").addEventListener("click",()=>{if(!records[selectedDate]||!confirm("Delete the entry for this day?"))return;delete records[selectedDate];tomb(selectedDate);saveRecords();maybeSync();renderAll();toast("Entry deleted.");});
-    window.addEventListener("online",()=>{toast("Back online.");maybeSync();});window.addEventListener("offline",()=>toast("You're offline. Entries still save on this device."));
+    $("#deleteDay").addEventListener("click",()=>{if(!records[selectedDate]||!confirm("Delete the entry for this day?"))return;delete records[selectedDate];tomb(selectedDate);saveRecords();renderAll();toast("Entry deleted.");});
+    window.addEventListener("online",()=>{toast("Back online.");});window.addEventListener("offline",()=>toast("You're offline. Entries still save on this device."));
     window.addEventListener("hashchange",()=>{const id=location.hash.slice(1),el=$("#"+id);if(el?.classList.contains("view")&&!el.classList.contains("active"))showView(id);});
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").then(reg=>{if(navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener("controllerchange",()=>bar("A new version of Flow Mate is ready.","Reload",()=>location.reload(),0));}}).catch(()=>{});
     if(location.hash&&$("#"+location.hash.slice(1))?.classList.contains("view"))showView(location.hash.slice(1));
