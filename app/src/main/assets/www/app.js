@@ -245,7 +245,7 @@
     const mood=$("#mood").value,pain=$("#pain").value,notes=$("#notes").value.trim(),sleep=$("#sleep").value,bbt=$("#bbt").value,meds=$("#meds").value.trim();
     if(flow==="none"&&!symptoms.length&&!mood&&pain===""&&!notes&&!sleep&&!bbt&&!meds){delete records[date];tomb(date);}
     else records[date]={flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
-    try{const saved=await saveRecords();if(!saved)return;maybeSync();selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();syncQuickCheckin();showView("home");}
+    try{const saved=await saveRecords();if(!saved)return;maybeSync();selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();showView("home");}
     catch(err){toast("Could not save. Your browser storage may be full.");}
   }
   function renderInsights(){
@@ -359,7 +359,7 @@
         for(const k of Object.keys(allowed))if(k in importedPrefs)mergedPrefs[k]=importedPrefs[k];
         records=incoming;prefs=mergedPrefs;
         const saved=await saveRecords();if(!saved)throw Error("Save failed");
-        savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();syncQuickCheckin();toast("Backup imported successfully.");
+        savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();toast("Backup imported successfully.");
       }catch(err){console.error("Backup import failed",err);toast(err.name==="OperationError"?"Wrong backup passphrase or damaged encrypted backup.":"That backup is invalid or could not be saved.");}
     };
     reader.onerror=()=>toast("Could not read that backup file.");reader.readAsText(file);
@@ -371,7 +371,6 @@
     if(flow==="none"&&!merged.symptoms.length&&!merged.mood&&!merged.notes&&!merged.meds&&merged.pain==null&&merged.sleep==null&&merged.bbt==null){delete records[d];}else records[d]=merged;
     const ok=await saveRecords();if(!ok)return;maybeSync();renderAll();toast("Today's check-in saved.");
   }
-  function syncQuickCheckin(){const r=records[todayISO()]||{};$("#quickFlow").value=r.flow||"none";$("#quickMood").value=r.mood||"";$("#quickSymptoms").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",(r.symptoms||[]).includes(b.dataset.symptom)));}
   function openPrivacy(){$("#privacyDialog").showModal();}
   function renderRing(){
     const box=$("#homeRing");if(!box||locked)return;
