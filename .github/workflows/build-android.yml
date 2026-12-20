@@ -32,8 +32,9 @@ jobs:
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
           test -f app/src/main/assets/www/styles.css
-          test -f app/src/main/assets/www/sw.js
-          echo "Building the checked-in Flow Mate Android app and installable offline PWA assets."
+          test ! -f app/src/main/assets/www/manifest.webmanifest
+          test ! -f app/src/main/assets/www/sw.js
+          echo "Building the native Flow Mate Android app."
       - name: Check JavaScript syntax and critical navigation wiring
         run: |
           node --check app/src/main/assets/www/app.js
