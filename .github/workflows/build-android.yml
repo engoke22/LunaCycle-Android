@@ -32,7 +32,6 @@ jobs:
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
           test -f app/src/main/assets/www/styles.css
-          test -f app/src/main/assets/www/manifest.webmanifest
           test -f app/src/main/assets/www/sw.js
           echo "Building the checked-in Flow Mate Android app and installable offline PWA assets."
       - name: Check JavaScript syntax and critical navigation wiring
@@ -46,11 +45,11 @@ jobs:
           assert '$$(".nav-item").forEach' in s
           assert 'function renderRing(){' in s
           assert 'window.renderRing();' in s
-          assert 'beforeinstallprompt' in s
-          assert 'register("./sw.js")' in s
           assert s.index('function renderRing(){') < s.index('function init(){')
           assert s.index('Delegated navigation is registered before init()') < s.index('function init(){')
-          print('Navigation selectors and original cycle wheel checks passed.')
+          assert 'serviceWorker' not in s and 'beforeinstallprompt' not in s
+          assert 'installBtn' not in s
+          print('Native navigation and cycle wheel checks passed.')
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
