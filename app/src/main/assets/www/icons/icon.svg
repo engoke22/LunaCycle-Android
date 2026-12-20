@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a16b96"/><stop offset=".55" stop-color="#75406f"/><stop offset="1" stop-color="#482b50"/></linearGradient></defs><rect width="512" height="512" rx="120" fill="url(#bg)"/><circle cx="256" cy="256" r="174" fill="#ffffff" opacity=".07"/><circle cx="256" cy="256" r="145" fill="none" stroke="#f7e7f5" stroke-opacity=".3" stroke-width="3"/><path d="M292 104c-90 18-145 107-124 195 19 81 97 133 178 119-31 24-69 38-111 38-111 0-201-90-201-201S124 54 235 54c21 0 40 3 57 9z" fill="#fff4fb"/><g transform="translate(323 301)" fill="#f3d6ec"><ellipse rx="22" ry="49" transform="rotate(0) translate(0 -28)"/><ellipse rx="22" ry="49" transform="rotate(60) translate(0 -28)"/><ellipse rx="22" ry="49" transform="rotate(120) translate(0 -28)"/><circle r="21" fill="#d9a5cc"/></g><path d="M354 116l9 22 22 9-22 9-9 22-9-22-22-9 22-9z" fill="#f8e5f5"/><circle cx="140" cy="344" r="9" fill="#f8e5f5"/><circle cx="381" cy="219" r="6" fill="#f8e5f5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#94547f"/><stop offset="1" stop-color="#613653"/></linearGradient></defs>
+<rect width="128" height="128" rx="30" fill="url(#bg)"/>
+<path d="M23 119c3-23 17-36 41-36s38 13 41 36" fill="#f7dce8"/>
+<path d="M37 57c0-25 11-40 28-40 17 0 29 15 29 39v12c0 20-13 35-29 35S37 88 37 68z" fill="#f2c5d7"/>
+<path d="M34 58c-3-25 10-45 32-45 17 0 29 11 33 30-8-7-15-9-22-8-13 1-19 14-43 23z" fill="#392238"/>
+<path d="M52 59c3-3 7-3 10 0M76 59c3-3 7-3 10 0" fill="none" stroke="#56354d" stroke-width="3" stroke-linecap="round"/>
+<path d="M62 76c4 4 9 4 13 0" fill="none" stroke="#a45c7d" stroke-width="3" stroke-linecap="round"/>
+<path d="M64 101c-6-6-15-9-15-17 0-6 5-10 10-10 3 0 5 2 5 5 1-3 4-5 7-5 6 0 10 4 10 10 0 8-10 12-17 17z" fill="#b45f8d"/>
+</svg>

@@ -15,6 +15,7 @@
 <body>
   <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>YOUR CYCLE, UNDERSTOOD</small></div>
   <div id="lock" hidden><div class="lockbox"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
+  <p id="startupNotice" role="alert" hidden style="margin:12px;padding:12px;border-radius:10px;background:#fbe7ee;color:#51283f"></p>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Flow Mate home">
@@ -188,7 +189,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="actionBar" role="status" aria-live="polite" hidden><span id="actionMsg"></span><button type="button" id="actionBtn"></button></div><div id="offlinePill" role="status" hidden>Offline · data stays on this device</div>
   <script src="./app.js" defer></script>
-<button id="askFab" class="fab" aria-label="Open Flow Mate assistant">☾</button>
+<button id="askFab" class="fab" aria-label="Open Flow Mate assistant">✦</button>
   <div id="chat" hidden><div class="chatbox"><header><div><strong>Flow Mate assistant</strong><small id="assistantHint"></small></div><button id="chatClose" type="button" aria-label="Close">✕</button></header><div id="chatLog"></div>
     <div id="chips"><button type="button">What phase am I in?</button><button type="button">Ease cramps naturally</button><button type="button">Why might my period be late?</button><button type="button">Plan my week around my cycle</button><button type="button">Help me understand my cycle</button></div>
     <label class="tiny"><input type="checkbox" id="aiShare"> Share my cycle summary (average length, last start, top symptoms). Messages are sent online to generate replies; chats aren't saved.</label>

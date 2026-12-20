@@ -461,5 +461,13 @@
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").then(reg=>{if(navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener("controllerchange",()=>bar("A new version of Flow Mate is ready.","Reload",()=>location.reload(),0));}}).catch(()=>{});
     if(location.hash&&$("#"+location.hash.slice(1))?.classList.contains("view"))showView(location.hash.slice(1));
   }
-  init();
+  try {
+    init();
+  } catch (error) {
+    console.error("Flow Mate initialisation failed:", error);
+    const splash = document.getElementById("splash");
+    if (splash) splash.classList.add("splash-dismissed");
+    const notice = document.getElementById("startupNotice");
+    if (notice) { notice.hidden = false; notice.textContent = "Flow Mate could not finish loading. Please close and reopen the app."; }
+  }
 })();
