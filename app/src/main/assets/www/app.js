@@ -171,7 +171,6 @@
     if(id==="insights")renderInsights();
     if(id==="home")renderHome();
     if(id==="settings")renderSettings();
-    if(id==="home")syncQuickCheckin();
     if(id==="log" && !$("#logDate").value)$("#logDate").value=selectedDate||todayISO();
     window.scrollTo({top:0,behavior:"smooth"});
     location.hash=id;
@@ -390,31 +389,30 @@
     renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();syncQuickCheckin();applyLanguage();
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
-    $("#saveQuickCheckin").addEventListener("click",saveQuickCheckin);
     $("#themeToggle").addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
-    $("#cycleWheel").addEventListener("click",()=>{selectedDate=todayISO();currentMonth=parseDate(todayISO());showView("calendar");});
-    $("#cycleWheel").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectedDate=todayISO();currentMonth=parseDate(todayISO());showView("calendar");}});
+    const savePreference=()=>{prefs.cycleLength=Number($("#settingCycle").value);prefs.periodLength=Number($("#settingPeriod").value);prefs.remind=$("#remindTime").value;savePrefs();if(window.LunaNative)LunaNative.setDailyReminder(prefs.remind);renderHome();renderCalendar();renderInsights();renderSettings();};
+    $("#profileName").addEventListener("change",()=>{prefs.profileName=$("#profileName").value.trim().slice(0,60);savePrefs();renderHome();});
+    $("#settingCycle").addEventListener("change",savePreference);$("#settingPeriod").addEventListener("change",savePreference);$("#remindTime").addEventListener("change",savePreference);
+    $("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting;prefs[key]=button.dataset.value;savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();applyLanguage();}));
     $("#enableNotifications").addEventListener("click",async()=>{if(window.LunaNative){LunaNative.requestNotificationPermissionFromApp();toast("Allow Flow Mate notifications in the Android prompt.");return;}if(!("Notification" in window)){toast("This browser does not support notifications.");return;}try{const result=await Notification.requestPermission();renderSettings();toast(result==="granted"?"Notifications enabled.":"Notification permission was not granted.");}catch{toast("Could not request notification permission.");}});
-    $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60),email=$("#welcomeEmail").value.trim().slice(0,120);if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Check the email address or leave it blank.");return;}if(name)prefs.profileName=name;if(email)prefs.profileEmail=email;savePrefs();renderSettings();if($("#welcomeDontShow").checked)localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
-    $("#saveProfile").addEventListener("click",()=>{const email=$("#profileEmail").value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Check the email address or leave it blank.");return;}prefs.profileName=$("#profileName").value.trim().slice(0,60);prefs.profilePhone=$("#profilePhone").value.trim().slice(0,32);prefs.profileEmail=email.slice(0,120);savePrefs();toast("Profile saved on this device.");});
+    $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60);if(name)prefs.profileName=name;savePrefs();renderSettings();renderHome();if($("#welcomeDontShow").checked)localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
-    const initDate=todayISO();if(records[initDate]){$("#quickFlow").value=records[initDate].flow||"none";}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
-    $$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(todayISO());if(b.dataset.quick==="period"){$('input[name="flow"][value="medium"]').checked=true;}if(b.dataset.quick==="symptoms"){$("#symptomChoices").scrollIntoView({behavior:"smooth",block:"center"});}showView("log");}));
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
     $("#logDate").addEventListener("change",()=>{selectedDate=$("#logDate").value;const r=records[selectedDate];if(r)loadLogForm(selectedDate);});
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
     $("#logSelectedDay").addEventListener("click",()=>{loadLogForm(selectedDate);showView("log");});
-    $("#saveSettings").addEventListener("click",()=>{prefs.cycleLength=Number($("#settingCycle").value);prefs.periodLength=Number($("#settingPeriod").value);prefs.theme=$("#settingTheme").value;prefs.palette=$("#settingPalette").value;prefs.language=$("#settingLanguage").value==="sw"?"sw":"en";prefs.fertility=$("#settingFertile").value;prefs.remind=$("#remindTime").value;if(window.LunaNative){LunaNative.setDailyReminder(prefs.remind);}else if(prefs.remind&&window.Notification&&Notification.permission==="default")Notification.requestPermission();savePrefs();renderHome();renderCalendar();renderInsights();renderSettings();applyLanguage();toast(prefs.language==="sw"?"Mipangilio imehifadhiwa.":"Preferences saved.");});
-    $("#exportPdf").addEventListener("click",exportPdf);$("#exportJson").addEventListener("click",exportBackup);$("#settingsExport").addEventListener("click",exportBackup);
+    $("#exportPdf").addEventListener("click",exportPdf);$("#settingsExport").addEventListener("click",exportBackup);
     $("#importFile").addEventListener("change",e=>{if(e.target.files?.[0])importBackup(e.target.files[0]);e.target.value="";});
-    $("#deleteAll").addEventListener("click",()=>{if(confirm("Permanently delete all Flow Mate records and preferences stored in this browser? This does not delete any cloud-sync copy. Export a backup first if you may need it.")){vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};saveRecords();savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();toast("Local records deleted.");}});
+    $("#deleteAll").addEventListener("click",()=>$("#deleteDialog").showModal());
+    const closeDelete=()=>$("#deleteDialog").close();$("#deleteCancel").addEventListener("click",closeDelete);$("#deleteKeep").addEventListener("click",closeDelete);
+    $("#deleteConfirm").addEventListener("click",async()=>{vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};await saveRecords();savePrefs();closeDelete();renderAll();toast("All data on this device has been deleted.");});
     $("#privacyBtn").addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
     window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false;});
     $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall){toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari: tap Share, then Add to Home Screen.":"Open your browser menu and choose Install app or Add to Home screen. Use Chrome or Edge over HTTPS.");return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true;});
     navigator.storage?.persist?.();
-    $("#askFab").textContent="◉";$("#askFab").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
+    $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
     $("#aiShare").checked=!!prefs.aiShare;$("#aiShare").addEventListener("change",e=>{prefs.aiShare=e.target.checked;savePrefs();});
@@ -426,10 +424,8 @@
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch{}
     const offl=()=>{$("#offlinePill").hidden=navigator.onLine;};addEventListener("online",offl);addEventListener("offline",offl);offl();
     let deferredInstall=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(!localStorage.getItem("lunacycle.install.dismissed"))setTimeout(()=>bar("Install Flow Mate for quick, offline access.","Install",async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice;}catch{}deferredInstall=null;},12000),4000);});
-    $("#palettePreview")||$("#settingPalette").addEventListener("change",e=>{document.documentElement.dataset.palette=e.target.value;});
-    $("#sameYesterday").addEventListener("click",async()=>{if(locked)return;const t=todayISO(),y=addDays(t,-1),r=records[y];if(!r)return toast("No entry for yesterday to copy yet.");const c={};for(const k of ["flow","mood","symptoms"])if(r[k]!=null)c[k]=Array.isArray(r[k])?[...r[k]]:r[k];records[t]={...(records[t]||{}),...c};await saveRecords();renderAll();try{navigator.vibrate&&navigator.vibrate(15);}catch{}toast("Copied yesterday's check-in.");});
     $("#deleteDay").addEventListener("click",()=>{const d=selectedDate,snap=records[d]?JSON.parse(JSON.stringify(records[d])):null;setTimeout(()=>{if(snap&&!records[d])bar("Entry deleted.","Undo",async()=>{records[d]=snap;await saveRecords();renderAll();},7000);},80);},true);
-    const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));["#exportJson","#settingsExport"].forEach(s=>{const el=$(s);if(el)el.addEventListener("click",stamp);});
+    const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));$("#settingsExport").addEventListener("click",stamp);
     setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#exportJson")||$("#settingsExport");if(b)b.click();},15000);},6000);
 
     /* ---- v1.6 home ring ---- */
@@ -439,7 +435,6 @@
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
     if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("#installBtn").hidden=false;
     $("#deleteDay").addEventListener("click",()=>{if(!records[selectedDate]||!confirm("Delete the entry for this day?"))return;delete records[selectedDate];tomb(selectedDate);saveRecords();maybeSync();renderAll();toast("Entry deleted.");});
-    $("#syncNow").addEventListener("click",()=>syncNow(true));$("#syncOff").addEventListener("click",syncOff);
     window.addEventListener("online",()=>{toast("Back online.");maybeSync();});window.addEventListener("offline",()=>toast("You're offline. Entries still save on this device."));
     window.addEventListener("hashchange",()=>{const id=location.hash.slice(1),el=$("#"+id);if(el?.classList.contains("view")&&!el.classList.contains("active"))showView(id);});
     if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").then(reg=>{if(navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener("controllerchange",()=>bar("A new version of Flow Mate is ready.","Reload",()=>location.reload(),0));}}).catch(()=>{});
