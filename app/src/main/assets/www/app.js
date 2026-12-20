@@ -176,20 +176,6 @@
     window.scrollTo({top:0,behavior:"smooth"});
     location.hash=id;
   }
-  // Expose one stable navigation entry point and keep navigation responsive
-  // even if a later optional widget fails during initialisation.
-  window.flowMateNavigate = showView;
-  document.addEventListener("click", function(event) {
-    const target = event.target && event.target.closest
-      ? event.target.closest(".nav-item[data-view], [data-go]")
-      : null;
-    if (!target || window.__flowMateNavBound) return;
-    const id = target.dataset.view || target.dataset.go;
-    if (!id) return;
-    event.preventDefault();
-    if (id === "log") loadLogForm(selectedDate || todayISO());
-    showView(id);
-  }, true);
 
   // Delegated navigation is registered before init(), independently of optional
   // dashboard widgets. This keeps every primary screen reachable.
@@ -425,7 +411,7 @@ const S=d=>fmt(d,{month:"short",day:"numeric"}),ps=periodDaySet();
         nxt=S(n);ov=S(o);fw=S(addDays(o,-5));
       }
       box.innerHTML=`<div class="wkstrip">${strip}</div>
-      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><span class="ring-caption">YOUR CYCLE</span></div></div>
+      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><em>CYCLE DAY</em></div></div>
       <button type="button" class="ring-cta" data-go="log">＋ Log today</button>
       <div class="stat3"><div><i style="background:#fde0ea">●</i><small>Next period</small><b>${nxt}</b></div><div><i style="background:#fdeccb">●</i><small>Ovulation</small><b>${ov}</b></div><div><i style="background:#e3dbfb">●</i><small>Fertile from</small><b>${fw}</b></div></div>
       <p class="tiny muted" style="text-align:center">${sub}</p>
@@ -448,7 +434,6 @@ const S=d=>fmt(d,{month:"short",day:"numeric"}),ps=periodDaySet();
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     const initDate=todayISO();if(records[initDate]){$("#quickFlow").value=records[initDate].flow||"none";}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
-    window.__flowMateNavBound = true;
     $$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(todayISO());if(b.dataset.quick==="period"){$('input[name="flow"][value="medium"]').checked=true;}if(b.dataset.quick==="symptoms"){$("#symptomChoices").scrollIntoView({behavior:"smooth",block:"center"});}showView("log");}));
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
     $("#logDate").addEventListener("change",()=>{selectedDate=$("#logDate").value;const r=records[selectedDate];if(r)loadLogForm(selectedDate);});
