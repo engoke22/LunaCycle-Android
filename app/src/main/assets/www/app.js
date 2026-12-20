@@ -380,6 +380,12 @@
     const closeDelete=()=>$("#deleteDialog").close();$("#deleteCancel").addEventListener("click",closeDelete);$("#deleteKeep").addEventListener("click",closeDelete);
     $("#deleteConfirm").addEventListener("click",async()=>{vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};await saveRecords();savePrefs();closeDelete();renderAll();toast("All data on this device has been deleted.");});
     $("#privacyBtn").addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
+    let installPrompt=null;
+    window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("#installBtn").hidden=false;});
+    $("#installBtn").addEventListener("click",async()=>{if(!installPrompt){toast("Use your browser menu and choose Install app or Add to Home screen.");return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true;});
+    if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+      navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline support could not be enabled.",error));
+    }
     }
     $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
