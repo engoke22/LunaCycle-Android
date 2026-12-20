@@ -43,10 +43,10 @@ b = html.find('</article>', a)
 if a < 0 or b < 0:
     raise SystemExit("Settings panel not found.")
 settings = html[a:b + 10]
-settings = re.sub(r'<div class="settings-section-label">.*?</div></div>\\s*', "", settings, flags=re.S)
+settings = re.sub(r'<div class="settings-section-label">.*?</div></div>\s*', "", settings, flags=re.S)
 if 'settings-group-heading' not in settings:
     labels = ["Language / Lugha", "Typical cycle length", "Typical period length", "Theme", "Colour palette", "Passcode &amp; encryption", "Daily reminder", "Fertility estimates"]
-    row_blocks = re.findall(r'<div class="setting-row">.*?(?=\\s*(?:<div class="setting-row">|<button|<p|</article>))', settings, re.S)
+    row_blocks = re.findall(r'<div class="setting-row">.*?(?=\s*(?:<div class="setting-row">|<button|<p|</article>))', settings, re.S)
     rows = []
     for label in labels:
         found = next((row.strip() for row in row_blocks if "<strong>" + label + "</strong>" in row), None)
@@ -71,7 +71,7 @@ if date_line not in js:
     raise SystemExit("Home date renderer not found.")
 greeting = '''    const now=new Date(),hour=now.getHours();
     const hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
-    const firstName=String(prefs.profileName||"").trim().split(/\\s+/)[0];
+    const firstName=String(prefs.profileName||"").trim().split(/\s+/)[0];
     $("#todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
     $("#welcomeGreeting").textContent=firstName?hello+", "+firstName:hello;
     $("#welcomeMessage").textContent="Your cycle, at a glance.";'''
