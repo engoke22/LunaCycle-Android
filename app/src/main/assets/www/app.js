@@ -57,7 +57,6 @@
   async function setPin(){const v=prompt(prefs.encSalt||prefs.pinHash?"New passcode (6+ characters). Leave empty to turn encryption off.":"Choose a passcode (6+ characters). Your entries will be encrypted on this device. A forgotten passcode can't be recovered, so keep a backup file.");if(v===null)return;if(v===""){vault=null;delete prefs.encSalt;delete prefs.pinHash;delete prefs.pinSalt;saveRecords();savePrefs();renderSettings();return toast("Encryption off. Data is stored unencrypted.");}if(v.length<6)return toast("Use at least 6 characters.");const salt=b64(crypto.getRandomValues(new Uint8Array(16)));vault=await aesKey(v,unb64(salt));prefs.encSalt=salt;delete prefs.pinHash;delete prefs.pinSalt;savePrefs();saveRecords();renderSettings();toast("Passcode set. Entries are now encrypted on this device.");}
   function wavg(a){let s=0,w=0;a.forEach((x,i)=>{s+=x*(i+1);w+=i+1;});return s/w;}
   function ovulation(){const st=periodStarts(),last=st[st.length-1];if(!last)return null;const ks=Object.keys(records).sort().filter(k=>k>=last&&records[k].bbt!=null),t=ks.map(k=>records[k].bbt);for(let i=6;i<=t.length-3;i++){const base=Math.max(...t.slice(i-6,i));if(t[i]>base&&t[i+1]>base&&t[i+2]>=base+0.2&&dayDiff(ks[i],ks[i+2])<=3)return {date:ks[i]};}return null;}
-  function rem(){/* Native Android alarms deliver scheduled reminders. */}
   function spark(label,pts,unit){if(pts.length<2)return `<p class="tiny muted">${label}: log at least 2 days to see a trend.</p>`;const w=300,h=60,xs=pts.map(p=>p[1]),mn=Math.min(...xs),mx=Math.max(...xs),sp=mx-mn||1;const d=pts.map((p,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-6-((p[1]-mn)/sp)*(h-12)).toFixed(1)}`).join(" ");return `<p class="tiny"><strong>${label}</strong> <span class="muted">latest ${xs[xs.length-1]}${unit}, range ${mn}–${mx}</span></p><svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${label} trend"><polyline points="${d}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>`;}
   function renderTrends(){const ks=Object.keys(records).sort(),g=f=>ks.filter(k=>records[k][f]!=null).slice(-30).map(k=>[k,records[k][f]]);$("#trendBox").innerHTML=spark("Sleep",g("sleep"),"h")+spark("BBT",g("bbt"),"°C")+spark("Pain (0–4)",g("pain"),"");const o=ovulation(),r=cycleLengths().map(x=>x.days).slice(-6),sd=r.length>=3?Math.sqrt(average(r.map(x=>(x-average(r))**2))):0;$("#trendBox").innerHTML+=(o?`<p class="tiny"><strong>BBT shift detected.</strong> Temperatures rose from ${fmt(o.date)}, which suggests ovulation around the day before. A sustained rise can be consistent with ovulation having occurred, but it cannot confirm exact timing.</p>`:`<p class="tiny muted">Log BBT each morning before getting up, for 9+ days of a cycle, to detect an ovulation shift.</p>`)+(sd>=5?`<p class="tiny">Your cycle lengths vary by about ±${Math.round(sd)} days, so estimates are wide. If this is new for you, consider mentioning it to a clinician.</p>`:"");}
   let chat=[];const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
@@ -386,7 +385,7 @@
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
     $("#aiShare").checked=!!prefs.aiShare;$("#aiShare").addEventListener("change",e=>{prefs.aiShare=e.target.checked;savePrefs();});
     $("#lockBtn").addEventListener("click",unlock);$("#lockPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});$("#pinSet").addEventListener("click",setPin);
-    let hiddenAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else{if((prefs.pinHash||prefs.encSalt)&&Date.now()-hiddenAt>60000)showLock();rem();}});
+    let hiddenAt=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else if((prefs.pinHash||prefs.encSalt)&&Date.now()-hiddenAt>60000)showLock();});
     
     /* ---- v1.5 additions ---- */
     let barTimer;function bar(msg,label,fn,ms){$("#actionMsg").textContent=msg;const b=$("#actionBtn");b.textContent=label;b.onclick=()=>{$("#actionBar").hidden=true;fn();};$("#actionBar").hidden=false;clearTimeout(barTimer);if(ms)barTimer=setTimeout(()=>{$("#actionBar").hidden=true;},ms);}
@@ -398,7 +397,7 @@
 
     $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day]");if(!b)return;selectedDate=b.dataset.day;currentMonth=parseDate(selectedDate);showView("calendar");});
     window.renderRing();
-    showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
+    showLock();
     $("#deleteDay").addEventListener("click",()=>{if(!records[selectedDate]||!confirm("Delete the entry for this day?"))return;delete records[selectedDate];tomb(selectedDate);saveRecords();renderAll();toast("Entry deleted.");});
     window.addEventListener("hashchange",()=>{const id=location.hash.slice(1),el=$("#"+id);if(el?.classList.contains("view")&&!el.classList.contains("active"))showView(id);});
     if(location.hash&&$("#"+location.hash.slice(1))?.classList.contains("view"))showView(location.hash.slice(1));
