@@ -13,6 +13,8 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import android.graphics.Color
+import android.view.View
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -20,6 +22,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(81, 45, 76)
+        window.navigationBarColor = Color.rgb(250, 248, 249)
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -94,7 +100,7 @@ class MainActivity : Activity() {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 requestExactAlarmAccess()
             } else {
-                Toast.makeText(this, "Enable LunaCycle notifications in Android settings to receive reminders.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Enable Flow Mate notifications in Android settings to receive reminders.", Toast.LENGTH_LONG).show()
             }
         }
     }
