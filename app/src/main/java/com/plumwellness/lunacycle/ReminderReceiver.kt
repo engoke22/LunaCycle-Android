@@ -23,7 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
             val open = PendingIntent.getActivity(context, 1702, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val builder = if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(context, channelId) else android.app.Notification.Builder(context)
             val notification = builder
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Flow Mate")
                 .setContentText("A gentle reminder to check in with your cycle journal.")
                 .setContentIntent(open).setAutoCancel(true).build()
