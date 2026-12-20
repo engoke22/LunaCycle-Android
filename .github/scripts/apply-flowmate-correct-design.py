@@ -43,6 +43,7 @@ b = html.find('</article>', a)
 if a < 0 or b < 0:
     raise SystemExit("Settings panel not found.")
 settings = html[a:b + 10]
+settings = re.sub(r'<div class="settings-section-label">.*?</div></div>\\s*', "", settings, flags=re.S)
 if 'settings-group-heading' not in settings:
     labels = ["Language / Lugha", "Typical cycle length", "Typical period length", "Theme", "Colour palette", "Passcode &amp; encryption", "Daily reminder", "Fertility estimates"]
     rows = []
