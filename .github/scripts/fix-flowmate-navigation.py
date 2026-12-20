@@ -5,6 +5,12 @@ root = Path("app/src/main/assets/www")
 js_path = root / "app.js"
 js = js_path.read_text(encoding="utf-8")
 
+# The branding pass removes the old moon helper but its function's final
+# closing brace remains after the return-object pattern is stripped.
+orphan = "\n  }\n  let chat=[]"
+if orphan in js:
+    js = js.replace(orphan, "\n  let chat=[]", 1)
+
 # The supplied ZIP already has correct plural selectors. Keep them unchanged.
 if '$$(".view").forEach' not in js or '$$(".nav-item").forEach' not in js:
     raise SystemExit("Original multi-screen navigation selectors are missing.")
