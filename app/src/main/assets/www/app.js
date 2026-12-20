@@ -193,11 +193,31 @@
   function renderHome(){
     const now=new Date(),hour=now.getHours();
     const hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
-    const firstName=String(prefs.profileName||"").trim().split(/\\s+/)[0];
-    $("#todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+    const firstName=String(prefs.profileName||"").trim().split(/\s+/)[0];
+    $("#todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
     $("#welcomeGreeting").textContent=firstName?hello+", "+firstName:hello;
-    $("#welcomeMessage").textContent="A clear view of your cycle.";
-    renderRing();
+    $("#welcomeMessage").textContent="Your cycle, at a glance.";
+    const e=estimateCycle(); $("#phasePill").textContent=getPhase();
+    const wheelDay=e.last?Math.max(1,dayDiff(e.last,todayISO())+1):0, wheelLen=Math.max(1,Math.round(e.typical||28)), wheelPct=e.last?clamp(wheelDay/wheelLen,0,1):0;
+    $("#wheelDay").textContent=e.last?wheelDay:"—";$("#wheelPhase").textContent=e.last?getPhase():"Your cycle, at a glance";
+    $("#wheelHint").textContent=e.last?`Estimated cycle progress: ${Math.round(wheelPct*100)}%. Typical length ${wheelLen} days.`:"Log a period start to personalize your cycle view.";
+    $("#cycleWheel").setAttribute("aria-label",e.last?`Cycle day ${wheelDay}; estimated progress ${Math.round(wheelPct*100)} percent`:"Cycle progress unavailable");
+    $("#wheelProgress").style.strokeDashoffset=String(264*(1-wheelPct));
+    if(!e.last){
+      $("#heroKicker").textContent="A FRESH START";$("#heroNumber").textContent="Let's begin";$("#heroCopy").textContent="Log the first day of your most recent period to see a personal estimate.";
+      $("#cycleDayText").textContent="Cycle day —";$("#nextPeriodText").textContent="Next period: —";$("#cycleProgress").style.width="0%";
+      $("#homeInsight").textContent="Start with your most recent period start date. With more records, Flow Mate can summarize your own patterns.";
+      return;
+    }
+    const day=dayDiff(e.last,todayISO())+1, len=Math.round(e.typical), until=dayDiff(todayISO(),e.next);
+    $("#heroKicker").textContent=until>=0?"ESTIMATED NEXT PERIOD":"EXPECTED PERIOD DATE";
+    $("#heroNumber").textContent=until>0?`${until} day${until===1?"":"s"}`:until===0?"Estimated today":`${Math.abs(until)} day${Math.abs(until)===1?"":"s"} past estimate`;
+    $("#heroCopy").textContent=`Estimated around ${fmt(e.next,{month:"short",day:"numeric"})}. ${e.confidence[0].toUpperCase()+e.confidence.slice(1)}.`;
+    $("#cycleDayText").textContent=`Cycle day ${Math.max(1,day)}`;
+    $("#nextPeriodText").textContent=`Typical cycle: ${len} days`;
+    $("#cycleProgress").style.width=`${clamp((Math.max(1,day)/len)*100,0,100)}%`;
+    const lengths=e.lengths.slice(-4);
+    $("#homeInsight").textContent=until<-7?"Your period is more than a week past the estimate. If pregnancy is possible, consider a test; for repeated or long delays, consider speaking with a clinician.":lengths.length>=2?`Your last ${lengths.length} recorded cycle intervals were ${lengths.join(", ")} days. These are personal observations, not a diagnosis.`:"Keep recording period starts. After a few cycles, the app can compare your cycle lengths and show how much they vary.";
   }
   function renderCalendar(){
     const year=currentMonth.getFullYear(), month=currentMonth.getMonth();
@@ -250,55 +270,47 @@
     try{const saved=await saveRecords();if(!saved)return;maybeSync();selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();syncQuickCheckin();showView("home");}
     catch(err){toast("Could not save. Your browser storage may be full.");}
   }
-  function renderInsights(){
-    const lengths=cycleLengths().map(x=>x.days),recent=lengths.slice(-6),avg=average(recent),starts=periodStarts();
-    const hasRecords=Object.keys(records).length>0;
-    $("#insightEmpty").hidden=hasRecords;
-    $("#insightData").hidden=!hasRecords;
-    if(!hasRecords)return;
+  function renderInsights(){renderTrends();
+    const lengths=cycleLengths().map(x=>x.days), recent=lengths.slice(-6), avg=average(recent), perStarts=periodStarts();
     const durations=[];
-    for(const s of starts){let n=0;for(let i=0;i<12;i++){const d=addDays(s,i);if(records[d]&&["light","medium","heavy"].includes(records[d].flow))n++;else if(i>0)break;}if(n)durations.push(n);}
-    $("#avgCycle").textContent=avg==null?"—":Math.round(avg)+" d";
-    $("#avgCycleNote").textContent=lengths.length>=2?lengths.length+" intervals recorded":"More period starts will improve this estimate";
-    $("#avgPeriod").textContent=durations.length?Math.round(average(durations))+" d":"—";
-    $("#avgPeriodNote").textContent=durations.length?durations.length+" recorded start(s)":"Keep logging bleeding days";
-    $("#cycleRange").textContent=lengths.length?Math.min(...lengths)+"–"+Math.max(...lengths):"—";
+    for(const s of perStarts){let n=0;for(let i=0;i<12;i++){const d=addDays(s,i);if(records[d]&&["light","medium","heavy"].includes(records[d].flow))n++;else if(i>0)break;}if(n)durations.push(n);}
+    $("#avgCycle").textContent=avg==null?"—":`${Math.round(avg)} d`;
+    $("#avgCycleNote").textContent=lengths.length>=2?`${lengths.length} intervals recorded`:"Need at least 2 intervals";
+    $("#avgPeriod").textContent=durations.length?`${Math.round(average(durations))} d`:"—";
+    $("#avgPeriodNote").textContent=durations.length?`${durations.length} recorded start(s)`:"Log consecutive bleeding days";
+    $("#cycleRange").textContent=lengths.length?`${Math.min(...lengths)}–${Math.max(...lengths)}`:"—";
     const sd=recent.length>=2?Math.sqrt(average(recent.map(x=>(x-average(recent))**2))):null;
-    $("#variability").textContent=sd==null?"—":"±"+sd.toFixed(1)+" d";
-    $("#variabilityNote").textContent=sd==null?"Need two intervals":sd<=3?"Lower variation in this sample":sd<=7?"Some variation in this sample":"Higher variation in this sample";
+    $("#variability").textContent=sd==null?"—":`±${sd.toFixed(1)} d`;
+    $("#variabilityNote").textContent=sd==null?"Need 2+ intervals":sd<=3?"Lower variation in this sample":sd<=7?"Some variation in this sample":"Higher variation in this sample";
     const chart=$("#cycleChart");
-    if(!lengths.length){chart.innerHTML='<p class="muted">Add another period start to compare cycle lengths.</p>';}
-    else{const vals=lengths.slice(-6),max=Math.max(35,...vals);chart.innerHTML=vals.map((n,i)=>'<div class="bar-col"><span class="bar-value">'+n+'</span><div class="bar" role="img" aria-label="'+n+' days"></div><span class="bar-label">'+(i===vals.length-1?"Latest":"Cycle "+(i+1))+'</span></div>').join("");chart.querySelectorAll(".bar").forEach((bar,i)=>bar.setAttribute("data-height",String(Math.max(5,vals[i]/max*100))));}
-    const symptomCounts={};for(const r of Object.values(records))for(const s of (r.symptoms||[]))symptomCounts[s]=(symptomCounts[s]||0)+1;
+    if(!lengths.length){chart.innerHTML='<p class="muted">Log at least two period starts to compare cycle lengths.</p>';}
+    else{
+      const vals=lengths.slice(-6), max=Math.max(35,...vals);
+      chart.innerHTML=vals.map((n,i)=>`<div class="bar-col"><span class="bar-value">${n}</span><div class="bar" style="height:${Math.max(5,n/max*95)}%"></div><span class="bar-label">${i===vals.length-1?"Latest":`Cycle ${i+1}`}</span></div>`).join("");
+    }
+    const symptomCounts={};
+    for(const [d,r] of Object.entries(records))for(const s of (r.symptoms||[])){symptomCounts[s]=(symptomCounts[s]||0)+1;}
     const symptomSorted=Object.entries(symptomCounts).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    $("#symptomAnalysis").innerHTML=symptomSorted.length?symptomSorted.map(([s,n])=>'<div class="analysis-row"><strong>'+escapeHTML(s)+'</strong><span>'+n+' days</span></div>').join(""):'<p class="muted">No symptom patterns to show yet.</p>';
+    $("#symptomAnalysis").innerHTML=symptomSorted.length?symptomSorted.map(([s,n])=>`<div class="analysis-row"><div><strong>${escapeHTML(s)}</strong><small>Recorded on ${n} day${n===1?"":"s"}</small></div><span class="analysis-badge">${n} log${n===1?"":"s"}</span></div>`).join(""):'<p class="muted">Record symptoms over time to see recurring patterns.</p>';
     const notes=[];
-    if(lengths.length<3)notes.push(["Build your baseline","Keep recording period starts. Three or more cycles make comparisons more useful."]);
-    if(lengths.length>=3&&sd>7)notes.push(["Your cycle lengths vary","Recent intervals differ. If this is a persistent change, consider discussing it with a clinician."]);
-    if(lengths.length>=2&&lengths.some(n=>n<21||n>35))notes.push(["Some intervals are outside a common range","If this pattern is new or continues, consider speaking with a healthcare professional."]);
-    if(!notes.length)notes.push(["Keep observing","Your records can help you notice personal patterns over time."]);
-    $("#healthInsights").innerHTML=notes.map(([t,b])=>'<div class="health-note"><strong>'+escapeHTML(t)+'</strong><small>'+escapeHTML(b)+'</small></div>').join("");
-    renderTrends();
+    if(lengths.length<3)notes.push(["Build your baseline","Log period start dates for at least 3 cycles before relying on personalized trend summaries."]);
+    if(lengths.length>=3&&sd>7)notes.push(["Cycle lengths vary in this sample","Your recent cycle intervals differ noticeably. This can happen for many reasons; the app cannot identify the cause. Consider discussing persistent changes with a clinician."]);
+    if(lengths.length>=2&&lengths.some(n=>n<21||n>35))notes.push(["Some intervals are outside a common adult range","Cycle lengths under 21 or over 35 days can be worth discussing with a healthcare professional, especially if this is a new or recurring pattern. Age, postpartum status and other factors matter."]);
+    const painDays=allDates().filter(d=>Number(records[d]?.pain)>=3);
+    if(painDays.length>=2)notes.push(["Severe pain logged more than once","You have logged high pain on multiple days. If pain disrupts normal activities, consider seeking medical advice."]);
+    const heavy=allDates().filter(d=>records[d]?.flow==="heavy");
+    if(heavy.length>=3)notes.push(["Heavy flow logged repeatedly","If bleeding is unusually heavy, prolonged, or accompanied by dizziness or faintness, seek medical advice promptly."]);
+    if(!notes.length)notes.push(["Keep observing","Your records can help you notice personal patterns. These observations cannot diagnose or rule out a health condition."]);
+    $("#healthInsights").innerHTML=notes.map(([t,b])=>`<div class="health-note"><div><strong>${escapeHTML(t)}</strong><small>${escapeHTML(b)}</small></div></div>`).join("");
     const e=estimateCycle();
-    $("#fertilityPanel").hidden=prefs.fertility==="off";
-    $("#fertilityText").textContent=e.last?("A broad calendar estimate places a possible fertile window around "+fmt(addDays(e.next,-18))+"–"+fmt(addDays(e.next,-10))+". Timing can vary and this estimate cannot prevent pregnancy or confirm ovulation."):"Add period start dates to see a broad calendar estimate.";
+    $("#fertilityText").closest("article").hidden=prefs.fertility==="off";$("#fertilityText").textContent=e.last&&dayDiff(todayISO(),addDays(e.next,-10))<0?"This cycle's estimated window has passed. Log your next period start to update estimates.":e.last?`A broad calendar estimate for the most recent cycle places a possible fertile window around ${fmt(addDays(e.next,-18))}–${fmt(addDays(e.next,-10))}, based on the predicted next period ${fmt(e.next)}. This is uncertain and may be inaccurate.`:"Add period start dates to see a broad calendar estimate. It cannot confirm ovulation or prevent pregnancy.";
   }
   function renderSettings(){
-    $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";
-    $("#settingCycle").value=String(prefs.cycleLength||28);
-    $("#settingPeriod").value=String(prefs.periodLength||5);
-    $("#remindTime").value=prefs.remind||"";
-    document.body.classList.toggle("dark",prefs.theme==="dark");
-    document.documentElement.dataset.palette="plum";
-    document.documentElement.lang=prefs.language==="sw"?"sw":"en";
-    document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
-    $("#themeToggle").setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
-    $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
-    $("#notificationNote").textContent=window.LunaNative?"Reminders can arrive when the app is closed.":!("Notification" in window)?"Notifications are not supported in this browser.":Notification.permission==="granted"?"Notifications are allowed.":"Notifications are checked while the app is open.";
-    $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
-    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting;const active=(prefs[key]|| (key==="theme"?"light":"en"))===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+    $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";$("#profilePhone").value=typeof prefs.profilePhone==="string"?prefs.profilePhone:"";$("#profileEmail").value=typeof prefs.profileEmail==="string"?prefs.profileEmail:"";
+    $("#settingCycle").value=String(prefs.cycleLength);$("#settingPeriod").value=String(prefs.periodLength);$("#settingTheme").value=prefs.theme||"light";$("#settingLanguage").value=prefs.language||"en";
+    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=prefs.palette||"plum";document.documentElement.lang=prefs.language==="sw"?"sw":"en";{const ps=$("#settingPalette");if(ps)ps.value=prefs.palette||"plum";const tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=getComputedStyle(document.body).getPropertyValue("--primary").trim()||"#713765";}document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";$("#themeToggle").textContent=prefs.theme==="dark"?"◉":"◉";$("#themeToggle").setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");$("#themeToggle").title=prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme";$("#settingFertile").value=prefs.fertility||"on";$("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change / remove":"Set passcode";$("#remindTime").value=prefs.remind||"";document.querySelector('meta[name=theme-color]')?.setAttribute("content",prefs.theme==="dark"?"#17121b":"#75406f");$("#syncNote").textContent=prefs.lastSync?"Last synced "+new Date(prefs.lastSync).toLocaleString()+".":"Not synced yet.";$("#backupNote").textContent=prefs.lastBackup?"Last file backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No file backup yet. Export one regularly.";$("#notificationNote").textContent=window.LunaNative?"Android reminders are scheduled by the app and can arrive when Flow Mate is closed.":!("Notification" in window)?"This browser does not support web notifications.":Notification.permission==="granted"?"Notifications are allowed. Reminders are checked while the app is open.":Notification.permission==="denied"?"Notifications are blocked in browser settings.":"Notifications are not enabled.";
   }
-  function exportBackup(){
+  async function exportBackup(){
     try{
       const safePrefs={...prefs};
       // Security credentials are device-specific and must never be copied into an ordinary backup.
@@ -382,21 +394,31 @@
   function syncQuickCheckin(){const r=records[todayISO()]||{};$("#quickFlow").value=r.flow||"none";$("#quickMood").value=r.mood||"";$("#quickSymptoms").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",(r.symptoms||[]).includes(b.dataset.symptom)));}
   function openPrivacy(){$("#privacyDialog").showModal();}
   function renderRing(){
-    const box=$("#homeRing");if(!box||locked)return;
-    const today=todayISO(),e=estimateCycle(),len=clamp(Math.round(e.typical||prefs.cycleLength||28),15,60),periodLength=clamp(Number(prefs.periodLength)||5,2,10);
-    let week='<div class="week-strip" aria-label="This week">';
-    for(let i=-3;i<=3;i++){const d=addDays(today,i),date=new Date(d+"T12:00:00");week+='<button type="button" class="week-day'+(i===0?" current":"")+'" data-day="'+d+'" aria-label="'+fmt(d,{weekday:"long",month:"long",day:"numeric"})+'"><span>'+date.toLocaleDateString(undefined,{weekday:"narrow"})+'</span><strong>'+date.getDate()+'</strong></button>';}
-    week+='</div>';
-    if(!e.last){
-      box.innerHTML=week+'<article class="first-cycle-card"><div class="first-cycle-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></div><h2>When did your last period start?</h2><p>Start with the first day of your most recent period. You can add the rest as you go.</p><button type="button" class="primary" data-go="log">Add period start</button></article>';
-      return;
-    }
-    const day=Math.max(1,dayDiff(e.last,today)+1),progress=clamp(day/len,0,1),phase=getPhase();
-    let next=e.next,until=dayDiff(today,next);if(until<0)next=addDays(next,len);
-    const circumference=314.16,offset=circumference*(1-progress);
-    box.innerHTML=week+'<article class="cycle-summary"><div class="cycle-ring-wrap"><svg class="cycle-ring" viewBox="0 0 120 120" role="img" aria-label="Cycle day '+day+' of an estimated '+len+' day cycle"><circle class="ring-base" cx="60" cy="60" r="50"/><circle class="ring-value" id="cycleRingValue" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="'+circumference+'" stroke-dashoffset="'+offset+'"/></svg><div class="cycle-ring-label"><strong>'+day+'</strong><span>Cycle day</span></div></div><div class="cycle-copy"><span class="phase-label">'+escapeHTML(phase)+'</span><h2>Your cycle today</h2><p>Estimated next period: <strong>'+fmt(next,{month:"short",day:"numeric"})+'</strong></p><small>Based on your recorded dates and usual cycle length.</small></div></article><button type="button" class="primary log-today" data-go="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log today</button>';
+      const box=$("#homeRing");if(!box||locked)return;
+      const t=todayISO(),e=estimateCycle(),len=clamp(Math.round(e.typical),15,60),pl=clamp(Number(prefs.periodLength)||5,2,10);
+const S=d=>fmt(d,{month:"short",day:"numeric"}),ps=periodDaySet();
+      let strip="";for(let i=-3;i<=3;i++){const d=addDays(t,i),dt=new Date(d+"T12:00:00");strip+=`<button type="button" class="wk${i===0?" on":""}" data-day="${d}"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`;}
+      let dots="",label="CYCLE",big="Start here",sub="Log your last period start to see your cycle.",nxt="—",ov="—",fw="—";
+      if(e.last){
+        const diff=dayDiff(e.last,t),base=diff>0?Math.floor(diff/len)*len:0,idx=diff>0?diff-base:0;
+        for(let i=0;i<len;i++){const d=addDays(e.last,base+i);let c="n";if(i<pl||ps.has(d))c="p";else{const y=predictedDayType(d);c=y==="ovulation"?"o":y==="fertile"?"f":"n";}
+          const ang=(-90+360*i/len)*Math.PI/180,x=150+128*Math.cos(ang),y2=150+128*Math.sin(ang);
+          dots+=i===idx?`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="15" class="dt"/><text x="${x.toFixed(1)}" y="${(y2+4).toFixed(1)}" class="dn">${idx+1}</text>`:`<circle cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="${c==="n"?3.5:6.5}" class="d${c}"/>`;}
+        const ty=predictedDayType(t);
+        label=ps.has(t)||idx<pl?"PERIOD":ty==="ovulation"?"OVULATION":ty==="fertile"?"FERTILE WINDOW":"CYCLE";
+        big="Day "+(idx+1);sub="Estimates only · not contraception";
+        let o=addDays(e.last,base+len-14);if(o<t)o=addDays(o,len);let n=addDays(e.last,base+len);if(n<=t)n=addDays(n,len);
+        nxt=S(n);ov=S(o);fw=S(addDays(o,-5));
+      }
+      box.innerHTML=`<div class="wkstrip">${strip}</div>
+      <div class="ring-card"><svg viewBox="0 0 300 300" role="img" aria-label="Cycle ring">${dots}</svg><div class="ring-mid"><small>${label}</small><strong>${big}</strong><em>CYCLE DAY</em></div></div>
+      <button type="button" class="ring-cta" data-go="log">＋ Log today</button>
+      <div class="stat3"><div><i style="background:#fde0ea">●</i><small>Next period</small><b>${nxt}</b></div><div><i style="background:#fdeccb">●</i><small>Ovulation</small><b>${ov}</b></div><div><i style="background:#e3dbfb">●</i><small>Fertile from</small><b>${fw}</b></div></div>
+      <p class="tiny muted" style="text-align:center">${sub}</p>
+      <div class="tiles"><button type="button" data-go="log" class="tile t1"><span class="tile-icon" aria-hidden="true">▤</span><span class="tile-copy"><b>Logs</b><small>Track symptoms &amp; mood</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button><button type="button" data-go="insights" class="tile t2"><span class="tile-icon" aria-hidden="true">⌁</span><span class="tile-copy"><b>Insights</b><small>Patterns over time</small></span><span class="tile-arrow" aria-hidden="true">↗</span></button></div>`;
   }
   window.renderRing=renderRing;
+
   function init(){
     observeLanguage();
     renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();syncQuickCheckin();applyLanguage();
