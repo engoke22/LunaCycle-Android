@@ -166,8 +166,8 @@
   }
   function showView(id){
     if(!$("#"+id))id="home";
-    $$(".view").forEach(v=>v.classList.toggle("active",v.id===id));
-    $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+    $(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+    $(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
     if(id==="calendar")renderCalendar();
     if(id==="insights")renderInsights();
     if(id==="home")renderHome();
@@ -177,6 +177,20 @@
     window.scrollTo({top:0,behavior:"smooth"});
     location.hash=id;
   }
+  // Expose one stable navigation entry point and keep navigation responsive
+  // even if a later optional widget fails during initialisation.
+  window.flowMateNavigate = showView;
+  document.addEventListener("click", function(event) {
+    const target = event.target && event.target.closest
+      ? event.target.closest(".nav-item[data-view], [data-go]")
+      : null;
+    if (!target || window.__flowMateNavBound) return;
+    const id = target.dataset.view || target.dataset.go;
+    if (!id) return;
+    event.preventDefault();
+    if (id === "log") loadLogForm(selectedDate || todayISO());
+    showView(id);
+  }, true);
   function renderHome(){
     $("#todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
     const e=estimateCycle(); $("#phasePill").textContent=getPhase();
@@ -390,7 +404,8 @@
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     const initDate=todayISO();if(records[initDate]){$("#quickFlow").value=records[initDate].flow||"none";}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
-    $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="log")loadLogForm(selectedDate||todayISO());showView(b.dataset.view);}));
+    window.__flowMateNavBound = true;
+    $(".nav-item").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="log")loadLogForm(selectedDate||todayISO());showView(b.dataset.view);}));
     $$("[data-go]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(selectedDate||todayISO());showView(b.dataset.go);}));
     $$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{loadLogForm(todayISO());if(b.dataset.quick==="period"){$('input[name="flow"][value="medium"]').checked=true;}if(b.dataset.quick==="symptoms"){$("#symptomChoices").scrollIntoView({behavior:"smooth",block:"center"});}showView("log");}));
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
