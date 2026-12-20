@@ -38,7 +38,6 @@
   let prefs = loadPrefs();
   let currentMonth = parseDate(todayISO());
   let selectedDate = todayISO();
-  let deferredInstall = null;
   let toastTimer = null;
 
   function validDateKey(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return false;const d=parseDate(k);return !!d&&dateISO(d)===k&&k<="9999-12-31";}
@@ -58,7 +57,7 @@
   async function setPin(){const v=prompt(prefs.encSalt||prefs.pinHash?"New passcode (6+ characters). Leave empty to turn encryption off.":"Choose a passcode (6+ characters). Your entries will be encrypted on this device. A forgotten passcode can't be recovered, so keep a backup file.");if(v===null)return;if(v===""){vault=null;delete prefs.encSalt;delete prefs.pinHash;delete prefs.pinSalt;saveRecords();savePrefs();renderSettings();return toast("Encryption off. Data is stored unencrypted.");}if(v.length<6)return toast("Use at least 6 characters.");const salt=b64(crypto.getRandomValues(new Uint8Array(16)));vault=await aesKey(v,unb64(salt));prefs.encSalt=salt;delete prefs.pinHash;delete prefs.pinSalt;savePrefs();saveRecords();renderSettings();toast("Passcode set. Entries are now encrypted on this device.");}
   function wavg(a){let s=0,w=0;a.forEach((x,i)=>{s+=x*(i+1);w+=i+1;});return s/w;}
   function ovulation(){const st=periodStarts(),last=st[st.length-1];if(!last)return null;const ks=Object.keys(records).sort().filter(k=>k>=last&&records[k].bbt!=null),t=ks.map(k=>records[k].bbt);for(let i=6;i<=t.length-3;i++){const base=Math.max(...t.slice(i-6,i));if(t[i]>base&&t[i+1]>base&&t[i+2]>=base+0.2&&dayDiff(ks[i],ks[i+2])<=3)return {date:ks[i]};}return null;}
-  function rem(){if(window.LunaNative)return;if(!prefs.remind||prefs.lastRemind===todayISO()||records[todayISO()])return;const n=new Date();if(String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")<prefs.remind)return;prefs.lastRemind=todayISO();savePrefs();toast("Reminder: log today when you're ready.");if(window.Notification&&Notification.permission==="granted")navigator.serviceWorker?.ready.then(r=>r.showNotification("Flow Mate",{body:"Log today when you're ready.",icon:"./icons/icon-192.png",tag:"daily"}));}
+  function rem(){/* Native Android alarms deliver scheduled reminders. */}
   function spark(label,pts,unit){if(pts.length<2)return `<p class="tiny muted">${label}: log at least 2 days to see a trend.</p>`;const w=300,h=60,xs=pts.map(p=>p[1]),mn=Math.min(...xs),mx=Math.max(...xs),sp=mx-mn||1;const d=pts.map((p,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-6-((p[1]-mn)/sp)*(h-12)).toFixed(1)}`).join(" ");return `<p class="tiny"><strong>${label}</strong> <span class="muted">latest ${xs[xs.length-1]}${unit}, range ${mn}–${mx}</span></p><svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${label} trend"><polyline points="${d}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>`;}
   function renderTrends(){const ks=Object.keys(records).sort(),g=f=>ks.filter(k=>records[k][f]!=null).slice(-30).map(k=>[k,records[k][f]]);$("#trendBox").innerHTML=spark("Sleep",g("sleep"),"h")+spark("BBT",g("bbt"),"°C")+spark("Pain (0–4)",g("pain"),"");const o=ovulation(),r=cycleLengths().map(x=>x.days).slice(-6),sd=r.length>=3?Math.sqrt(average(r.map(x=>(x-average(r))**2))):0;$("#trendBox").innerHTML+=(o?`<p class="tiny"><strong>BBT shift detected.</strong> Temperatures rose from ${fmt(o.date)}, which suggests ovulation around the day before. A sustained rise can be consistent with ovulation having occurred, but it cannot confirm exact timing.</p>`:`<p class="tiny muted">Log BBT each morning before getting up, for 9+ days of a cycle, to detect an ovulation shift.</p>`)+(sd>=5?`<p class="tiny">Your cycle lengths vary by about ±${Math.round(sd)} days, so estimates are wide. If this is new for you, consider mentioning it to a clinician.</p>`:"");}
   let chat=[];const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])),md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
@@ -228,7 +227,7 @@
     if(flow==="none"&&!symptoms.length&&!mood&&pain===""&&!notes&&!sleep&&!bbt&&!meds){delete records[date];tomb(date);}
     else records[date]={flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
     try{const saved=await saveRecords();if(!saved)return;selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();showView("home");}
-    catch(err){toast("Could not save. Your browser storage may be full.");}
+    catch(err){toast("Could not save your entry on this device. Check available app storage.");}
   }
   function renderInsights(){
     const lengths=cycleLengths().map(x=>x.days),recent=lengths.slice(-6),avg=average(recent),starts=periodStarts();
@@ -268,7 +267,7 @@
     document.documentElement.lang=prefs.language==="sw"?"sw":"en";document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
     $("#themeToggle").setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
-    $("#notificationNote").textContent=window.LunaNative?"Reminders can arrive when the app is closed.":!("Notification" in window)?"Notifications are not supported in this browser.":Notification.permission==="granted"?"Notifications are allowed.":"Notifications are checked while the app is open.";
+    $("#notificationNote").textContent="Daily reminders are scheduled by Android and can arrive when Flow Mate is closed.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
     $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
@@ -366,7 +365,7 @@
     $("#profileName").addEventListener("change",()=>{prefs.profileName=$("#profileName").value.trim().slice(0,60);savePrefs();renderHome();});
     $("#settingCycle").addEventListener("change",savePreference);$("#settingPeriod").addEventListener("change",savePreference);$("#remindTime").addEventListener("change",savePreference);
     $("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting;prefs[key]=button.dataset.value;savePrefs();renderSettings();renderHome();renderCalendar();renderInsights();applyLanguage();}));
-    $("#enableNotifications").addEventListener("click",async()=>{if(window.LunaNative){LunaNative.requestNotificationPermissionFromApp();toast("Allow Flow Mate notifications in the Android prompt.");return;}if(!("Notification" in window)){toast("This browser does not support notifications.");return;}try{const result=await Notification.requestPermission();renderSettings();toast(result==="granted"?"Notifications enabled.":"Notification permission was not granted.");}catch{toast("Could not request notification permission.");}});
+    $("#enableNotifications").addEventListener("click",()=>{if(window.LunaNative){LunaNative.requestNotificationPermissionFromApp();toast("Allow notifications in the Android permission prompt.");}else toast("Notification scheduling is available in the Android app.");});
     $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60);if(name)prefs.profileName=name;savePrefs();renderSettings();renderHome();if($("#welcomeDontShow").checked)localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
@@ -381,9 +380,6 @@
     const closeDelete=()=>$("#deleteDialog").close();$("#deleteCancel").addEventListener("click",closeDelete);$("#deleteKeep").addEventListener("click",closeDelete);
     $("#deleteConfirm").addEventListener("click",async()=>{vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};await saveRecords();savePrefs();closeDelete();renderAll();toast("All data on this device has been deleted.");});
     $("#privacyBtn").addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
-    window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false;});
-    $("#installBtn").addEventListener("click",async()=>{if(!deferredInstall){toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?"In Safari: tap Share, then Add to Home Screen.":"Open your browser menu and choose Install app or Add to Home screen. Use Chrome or Edge over HTTPS.");return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").hidden=true;});
-    navigator.storage?.persist?.();
     $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
@@ -393,9 +389,6 @@
     
     /* ---- v1.5 additions ---- */
     let barTimer;function bar(msg,label,fn,ms){$("#actionMsg").textContent=msg;const b=$("#actionBtn");b.textContent=label;b.onclick=()=>{$("#actionBar").hidden=true;fn();};$("#actionBar").hidden=false;clearTimeout(barTimer);if(ms)barTimer=setTimeout(()=>{$("#actionBar").hidden=true;},ms);}
-    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch{}
-    const offl=()=>{$("#offlinePill").hidden=navigator.onLine;};addEventListener("online",offl);addEventListener("offline",offl);offl();
-    let deferredInstall=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(!localStorage.getItem("lunacycle.install.dismissed"))setTimeout(()=>bar("Install Flow Mate for quick, offline access.","Install",async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice;}catch{}deferredInstall=null;},12000),4000);});
     $("#deleteDay").addEventListener("click",()=>{const d=selectedDate,snap=records[d]?JSON.parse(JSON.stringify(records[d])):null;setTimeout(()=>{if(snap&&!records[d])bar("Entry deleted.","Undo",async()=>{records[d]=snap;await saveRecords();renderAll();},7000);},80);},true);
     const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));$("#settingsExport").addEventListener("click",stamp);
     setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#settingsExport");if(b)b.click();},15000);},6000);
@@ -405,11 +398,8 @@
     $("#homeRing").addEventListener("click",ev=>{const b=ev.target.closest("[data-day]");if(!b)return;selectedDate=b.dataset.day;currentMonth=parseDate(selectedDate);showView("calendar");});
     window.renderRing();
     showLock();rem();setInterval(()=>{if(!document.hidden)rem();},60000);
-    if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("#installBtn").hidden=false;
     $("#deleteDay").addEventListener("click",()=>{if(!records[selectedDate]||!confirm("Delete the entry for this day?"))return;delete records[selectedDate];tomb(selectedDate);saveRecords();renderAll();toast("Entry deleted.");});
-    window.addEventListener("online",()=>{toast("Back online.");});window.addEventListener("offline",()=>toast("You're offline. Entries still save on this device."));
     window.addEventListener("hashchange",()=>{const id=location.hash.slice(1),el=$("#"+id);if(el?.classList.contains("view")&&!el.classList.contains("active"))showView(id);});
-    if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("./sw.js").then(reg=>{if(navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener("controllerchange",()=>bar("A new version of Flow Mate is ready.","Reload",()=>location.reload(),0));}}).catch(()=>{});
     if(location.hash&&$("#"+location.hash.slice(1))?.classList.contains("view"))showView(location.hash.slice(1));
   }
   try {
