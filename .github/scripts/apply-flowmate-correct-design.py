@@ -45,15 +45,30 @@ if a < 0 or b < 0:
 settings = html[a:b + 10]
 settings = re.sub(r'<div class="settings-section-label">.*?</div></div>\s*', "", settings, flags=re.S)
 if 'settings-group-heading' not in settings:
-    labels = ["Language / Lugha", "Typical cycle length", "Typical period length", "Theme", "Colour palette", "Passcode &amp; encryption", "Daily reminder", "Fertility estimates"]
-    row_blocks = re.findall(r'<div class="setting-row">.*?(?=\s*(?:<div class="setting-row">|<button|<p|</article>))', settings, re.S)
-    rows = []
-    for label in labels:
-        found = next((row.strip() for row in row_blocks if "<strong>" + label + "</strong>" in row), None)
-        if not found:
+    def take_row(label, next_marker):
+        label_pos = settings.find("<strong>" + label + "</strong>")
+        if label_pos < 0:
             raise SystemExit("Settings row missing: " + label)
-        rows.append(found)
-    for row in row_blocks:
+        row_start = settings.rfind('<div class="setting-row">', 0, label_pos)
+        marker_pos = settings.find(next_marker, label_pos)
+        if row_start < 0 or marker_pos < 0:
+            raise SystemExit("Could not delimit Settings row: " + label)
+        row_end = settings.rfind("</div>", row_start, marker_pos) + len("</div>")
+        if row_end < len("</div>"):
+            raise SystemExit("Could not close Settings row: " + label)
+        return settings[row_start:row_end]
+
+    rows = [
+        take_row("Language / Lugha", '<div class="setting-row">'),
+        take_row("Typical cycle length", '<div class="setting-row">'),
+        take_row("Typical period length", '<div class="setting-row">'),
+        take_row("Theme", '<div class="setting-row">'),
+        take_row("Colour palette", '<div class="setting-row">'),
+        take_row("Passcode &amp; encryption", '<div class="setting-row">'),
+        take_row("Daily reminder", '<button type="button" id="enableNotifications"'),
+        take_row("Fertility estimates", '<button id="saveSettings"')
+    ]
+    for row in rows:
         settings = settings.replace(row, "", 1)
     groups = [
       '<section class="settings-group"><header class="settings-group-heading"><span class="settings-symbol" aria-hidden="true">◷</span><div><strong>Cycle settings</strong><small>Set the usual timing used for your estimates.</small></div></header>' + rows[1] + rows[2] + '</section>',
