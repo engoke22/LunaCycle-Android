@@ -43,8 +43,8 @@ jobs:
           from pathlib import Path
           p = Path('app/src/main/assets/www/app.js')
           s = p.read_text()
-          assert '$(".view").forEach' in s
-          assert '$(".nav-item").forEach' in s
+          assert '$$(".view").forEach' in s
+          assert '$$(".nav-item").forEach' in s
           assert 'window.renderRing=function(){' in s
           assert 'window.renderRing();' in s
           print('Navigation selectors and original cycle wheel checks passed.')
