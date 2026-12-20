@@ -209,6 +209,15 @@ required = ['id="homeRing"','id="cycleWheel"','id="wheelProgress"','id="calendar
 missing = [x for x in required if x not in h]
 if missing:
     raise SystemExit("Original controls missing: " + ", ".join(missing))
+settings_ids = ["settingCycle","settingPeriod","settingLanguage","settingTheme","settingPalette","pinSet","remindTime","enableNotifications","notificationNote","settingFertile"]
+if h.count('<section class="settings-group">') != 4:
+    raise SystemExit("Settings should contain exactly four organised groups.")
+for control_id in settings_ids:
+    pos = h.find('id="' + control_id + '"')
+    group_start = h.rfind('<section class="settings-group">', 0, pos)
+    group_end = h.find('</section>', pos)
+    if pos < 0 or group_start < 0 or group_end < pos:
+        raise SystemExit("Settings control is outside its intended group: " + control_id)
 for fn in ['function renderHome(){','function renderCalendar(){','function renderInsights(){','function renderSettings(){','window.renderRing();']:
     if fn not in j:
         raise SystemExit("Original logic missing: " + fn)
