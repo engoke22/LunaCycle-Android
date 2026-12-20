@@ -32,7 +32,7 @@ if "window.renderRing=function(){" not in js or "window.renderRing();" not in js
     raise SystemExit("Original cycle wheel renderer or its initial render call is missing")
 
 # Catch the exact runtime mistake before producing an APK.
-if re.search(r'(?<!\\$)\\$\\("\\.(?:view|nav-item)"\\)\\.forEach', js):
+if re.search(r'(?<!\$)\$\("\.(?:view|nav-item)"\)\.forEach', js):
     raise SystemExit("A single-element query is still being used as a collection")
 
 js_path.write_text(js, encoding="utf-8")
