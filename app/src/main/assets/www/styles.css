@@ -240,3 +240,36 @@ body.dark .primary{color:#241a24}
 .welcome-mark svg{width:29px;height:29px}
 .modal .round-btn svg{width:16px;height:16px}
 #chatClose svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}}
+
+
+.topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.row2 label{display:block;min-width:0;font-size:12px;font-weight:600}
+.row2 input{display:block;width:100%;min-height:43px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-small);background:var(--bg);color:var(--text)}
+.optional{color:var(--muted);font-size:10px;font-weight:400}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.section-heading h2{margin:0}
+.legend i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--plum)}
+.legend span:nth-child(2) i{background:#b9a4b6}
+.legend span:nth-child(3) i{background:#9d8297}
+.legend span:nth-child(4) i{background:var(--plum)}
+.learn-card p{font-size:12px;line-height:1.65}
+.learn-card h2{margin-bottom:8px}
+.report-brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.report-brand h1{font-size:22px}.report-brand p{margin:3px 0;color:var(--muted);font-size:11px}
+.report-table{width:100%;border-collapse:collapse;font-size:10px}
+.report-table th,.report-table td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.report-table th{color:var(--plum);font-weight:600}
+.report-disclaimer{margin-top:15px;color:var(--muted);font-size:10px}
+body.printing-report{background:#fff;color:#222}
+body.printing-report #printReport{display:block!important}
+body.printing-report #printReport .report-brand{display:flex}
+body.printing-report #printReport h2{margin:16px 0 6px}
+#actionBar{bottom:calc(84px + env(safe-area-inset-bottom))}
+#lock{padding:calc(22px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
+.lock-card h2{margin-bottom:8px}
+.lock-card p{margin:10px 0 0}
+.setting-line input[type=text]:focus,.setting-line input[type=time]:focus,.setting-line select:focus,.date-range input:focus{border-color:var(--plum)}
+.choice input:focus-visible+span,.symptom-choice input:focus-visible+span{outline:2px solid var(--plum);outline-offset:2px}
+@media(max-width:380px){.row2{gap:8px}.symptom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand strong{font-size:16px}.brand-mark{width:38px;height:38px}}
+@media print{body.printing-report #mainContent{display:none!important}body.printing-report #printReport{display:block!important}}
