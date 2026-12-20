@@ -23,13 +23,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Verify checked-in Android source
+      - name: Extract original Android project source
         run: |
-          test -f app/build.gradle.kts
+          test -f LunaCycle_Android_Ready_For_GitHub.zip
+          mkdir -p /tmp/flowmate-source
+          unzip -q LunaCycle_Android_Ready_For_GitHub.zip -d /tmp/flowmate-source
+          cp -a /tmp/flowmate-source/lunacycle-upload/. .
           test -f app/src/main/assets/www/index.html
           test -f app/src/main/assets/www/app.js
-          test -f app/src/main/assets/www/styles.css
-          echo "Using the checked-in Android project source; the reference ZIP is not overwriting it."
+          echo "Restored the original LunaCycle V16.3 app structure before applying only requested changes."
       - name: Apply existing storage and notification fixes
         run: python3 .github/scripts/apply-runtime-fixes.py
       - name: Apply Flow Mate branding and UI refinements
