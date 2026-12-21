@@ -142,3 +142,24 @@ body.dark .drawer-brand strong,body.dark .drawer-link,body.dark .creator-card h2
 body.dark .drawer-close,body.dark .menu-open{background:rgba(65,49,68,.9);color:var(--fm-ink);border-color:var(--glass-line)}
 body.dark .creator-card{background:var(--glass-surface);border-color:var(--glass-line)}
 @media(prefers-reduced-motion:reduce){.side-menu{transition:none}}
+
+/* Functional drawer hardening and richer home dashboard details */
+.menu-backdrop[hidden]{display:none!important}
+.menu-backdrop{display:block;pointer-events:auto}
+.side-menu{pointer-events:none}
+.side-menu.open{pointer-events:auto}
+.menu-open{touch-action:manipulation;cursor:pointer}
+.drawer-close,.drawer-link{touch-action:manipulation;cursor:pointer}
+.home-care-card{position:relative;display:flex;align-items:flex-start;gap:12px;margin-top:13px;padding:15px 15px 16px;border:1px solid var(--glass-line);border-radius:20px;background:var(--glass-surface)!important;box-shadow:var(--glass-shadow);overflow:hidden;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
+.care-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--fm-soft);color:var(--fm-primary-strong);font-size:21px}
+.home-care-card>div:nth-child(2){display:grid;gap:5px;max-width:calc(100% - 52px)}
+.care-kicker{font-size:8px;letter-spacing:.13em;font-weight:750;color:var(--fm-primary-strong)}
+.home-care-card strong{font:600 15px Georgia,serif;color:var(--fm-ink)}
+.home-care-card p{margin:0;font-size:10px;line-height:1.55;color:var(--fm-muted)}
+.care-spark{position:absolute;right:13px;top:9px;font-size:19px;color:var(--fm-primary);opacity:.8}
+.cycle-colour-key{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 14px;padding:13px 2px 5px}
+.cycle-colour-key span{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--fm-muted)}
+.cycle-colour-key i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.key-period{background:#e7a9c2}.key-fertile{background:#85c5a9}.key-ovulation{background:#e8c36f}
+body.dark .home-care-card{background:var(--glass-surface)!important;border-color:var(--glass-line)}
+@media(min-width:600px){.home-care-card{padding:18px}.home-care-card strong{font-size:17px}}
