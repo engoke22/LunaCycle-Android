@@ -7,6 +7,7 @@
   <meta name="description" content="A private, on-device menstrual cycle tracker and health journal.">
   <title>Flow Mate — Cycle tracking, made clear</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./flow-mate-refresh.css">
 </head>
 <body>
   <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></div>
@@ -16,6 +17,7 @@
     <header class="topbar"><a class="brand" href="#home" aria-label="Flow Mate home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4c7 8 12 13 12 20a12 12 0 1 1-24 0C8 17 13 12 20 4Z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 13c-4 5-6 8-6 12a6 6 0 0 0 12 0c0-4-2-7-6-12Z" fill="currentColor" opacity=".18"/></svg></span><span><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></span></a><div class="top-actions">
 <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
 <button id="assistantBtn" class="icon-btn" type="button" aria-label="Open cycle assistant" title="Cycle assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></button>
+<button class="icon-btn" data-go="settings" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-4v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h4v2l2 1 2-1 2 4-2 1z"/></svg></button>
 <button id="privacyBtn" class="icon-btn" aria-label="Privacy information" title="Privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button></div></header>
 
     <main id="mainContent">
@@ -127,11 +129,11 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">
-<button class="nav-item active" data-view="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>Home</small></button>
+<button class="nav-item active" data-view="home" aria-label="Cycle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><small>Cycle</small></button>
 <button class="nav-item" data-view="calendar" aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><small>Calendar</small></button>
 <button class="nav-item log-nav" data-view="log" aria-label="Log today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Log</small></button>
-<button class="nav-item" data-view="insights" aria-label="Insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6"/></svg><small>Insights</small></button>
-<button class="nav-item" data-view="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-4v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h4v2l2 1 2-1 2 4-2 1z"/></svg><small>Settings</small></button>
+<button class="nav-item" data-view="insights" aria-label="Insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6"/></svg><small>Reports</small></button>
+<button class="nav-item" data-view="learn" aria-label="Read"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-4v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h4v2l2 1 2-1 2 4-2 1z"/></svg><small>Read</small></button>
 </nav>
   </div>
 
