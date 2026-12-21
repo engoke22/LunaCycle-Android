@@ -163,3 +163,18 @@ body.dark .creator-card{background:var(--glass-surface);border-color:var(--glass
 .key-period{background:#e7a9c2}.key-fertile{background:#85c5a9}.key-ovulation{background:#e8c36f}
 body.dark .home-care-card{background:var(--glass-surface)!important;border-color:var(--glass-line)}
 @media(min-width:600px){.home-care-card{padding:18px}.home-care-card strong{font-size:17px}}
+
+/* Mobile layout correction: reports and all views must use the full content width */
+#mainContent{display:block!important;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#mainContent>.view{display:none;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#mainContent>.view.active{display:block!important}
+#insights,#calendar,#log,#settings,#learn,#about{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#insights .empty-state,#insights .report-options,#insights .metric-grid,#insights .panel{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#insights .empty-state{justify-items:center;text-align:center;padding:28px 18px}
+#insights .empty-state h2,#insights .empty-state p{width:100%;max-width:340px;overflow-wrap:anywhere}
+#insights .empty-state .primary{width:auto;min-width:132px;max-width:100%;white-space:normal}
+#insights .date-range{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#insights .date-range input{width:100%;min-width:0;box-sizing:border-box}
+.app-shell{width:100%;max-width:520px;box-sizing:border-box}
+#startupNotice{margin:12px 16px;padding:12px 14px;border:1px solid var(--fm-line);border-radius:15px;background:var(--fm-card);color:var(--fm-ink);font-size:12px;line-height:1.5}
+#startupNotice[hidden]{display:none!important}
