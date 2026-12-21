@@ -370,7 +370,7 @@
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
     $("#sideMenu").addEventListener("click",e=>{if(e.target.closest(".drawer-link")){const menu=$("#sideMenu"),backdrop=$("#menuBackdrop");menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("menu-open");$("#menuOpen").setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}});
-    $("#themeToggle").addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
+    $("#themeToggle")?.addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
     const savePreference=()=>{prefs.cycleLength=Number($("#settingCycle").value);prefs.periodLength=Number($("#settingPeriod").value);prefs.remind=$("#remindTime").value;savePrefs();if(window.LunaNative)LunaNative.setDailyReminder(prefs.remind);renderHome();renderCalendar();renderInsights();renderSettings();};
     $("#profileName").addEventListener("change",()=>{prefs.profileName=$("#profileName").value.trim().slice(0,60);savePrefs();renderHome();});
     $("#settingCycle").addEventListener("change",savePreference);$("#settingPeriod").addEventListener("change",savePreference);$("#remindTime").addEventListener("change",savePreference);
@@ -389,8 +389,8 @@
     $("#deleteAll").addEventListener("click",()=>$("#deleteDialog").showModal());
     const closeDelete=()=>$("#deleteDialog").close();$("#deleteCancel").addEventListener("click",closeDelete);$("#deleteKeep").addEventListener("click",closeDelete);
     $("#deleteConfirm").addEventListener("click",async()=>{vault=null;locked=false;records={};prefs={cycleLength:28,periodLength:5,theme:"light",language:"en"};await saveRecords();savePrefs();closeDelete();renderAll();toast("All data on this device has been deleted.");});
-    $("#privacyBtn").addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
-    $("#assistantBtn").addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
+    $("#privacyBtn")?.addEventListener("click",openPrivacy);$("#aboutPrivacy").addEventListener("click",openPrivacy);$("#closePrivacy").addEventListener("click",()=>$("#privacyDialog").close());$("#privacyOkay").addEventListener("click",()=>$("#privacyDialog").close());
+    $("#assistantBtn")?.addEventListener("click",openChat);$("#chatClose").addEventListener("click",()=>{$("#chat").hidden=true;});
     $("#chatSend").addEventListener("click",()=>ask());$("#chatIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
     $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
     $("#aiShare").checked=!!prefs.aiShare;$("#aiShare").addEventListener("change",e=>{prefs.aiShare=e.target.checked;savePrefs();});
