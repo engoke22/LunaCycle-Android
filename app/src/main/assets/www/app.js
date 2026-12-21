@@ -168,11 +168,6 @@
     showView(id);
   });
   function renderHome(){
-    const now=new Date(),hour=now.getHours(),hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
-    const firstName=String(prefs.profileName||"").trim().split(/\s+/)[0];
-    $("#todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-    $("#welcomeGreeting").textContent=firstName?hello+", "+firstName:hello;
-    $("#welcomeMessage").textContent="A clear view of your cycle.";
     renderRing();
   }
   function renderCalendar(){
