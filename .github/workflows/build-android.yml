@@ -12,6 +12,7 @@ on:
       - '.github/scripts/apply-flowmate-correct-design.py'
       - 'app/src/main/assets/www/app.js'
       - 'app/src/main/assets/www/styles.css'
+      - 'app/src/main/assets/www/flow-mate-refresh.css'
       - 'app/src/main/assets/www/index.html'
       - 'app/src/main/assets/www/manifest.webmanifest'
       - 'app/src/main/assets/www/sw.js'
