@@ -71,3 +71,43 @@ body.dark .palette-choice.selected{background:#332538!important}
 
 /* Enforce flat, solid-colour surfaces throughout the app. */
 *{background-image:none!important}
+
+/* Flow Mate premium Liquid Glass refinement — all fills remain solid */
+:root{--glass-surface:rgba(255,255,255,.76);--glass-line:rgba(255,255,255,.86);--glass-shadow:0 10px 30px rgba(83,53,77,.075)}
+body{background:var(--fm-bg)!important}
+.topbar{background:var(--glass-surface)!important;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);border:1px solid var(--glass-line)!important;border-top:0;border-radius:0 0 22px 22px;box-shadow:var(--glass-shadow);margin:0 7px;padding-left:13px;padding-right:13px}
+.brand-mark{border:1px solid var(--fm-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(70,45,70,.05)}
+.icon-btn{border:1px solid var(--fm-line)!important;background:rgba(255,255,255,.64)!important;box-shadow:0 3px 12px rgba(75,48,70,.045)}
+#mainContent{padding-top:9px}
+#home.view{padding-top:10px}
+#home .cycle-summary{background:var(--fm-soft)!important;border:1px solid var(--fm-line)!important;box-shadow:var(--glass-shadow)!important}
+.panel,.metric-card,.first-cycle-card,.settings-section,.cycle-outlook,.home-shortcut{background:var(--glass-surface)!important;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)}
+.bottom-nav{background:var(--glass-surface)!important;backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);border:1px solid var(--glass-line)!important;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 28px rgba(75,48,70,.09);padding-left:13px;padding-right:13px}
+.nav-item{transition:background .18s ease,transform .18s ease;color:var(--fm-muted)}
+.nav-item.active{background:var(--fm-soft)!important;color:var(--fm-primary-strong)!important}
+.nav-item.log-nav{background:var(--fm-primary-strong)!important;background-image:none!important;color:#fff!important;border:1px solid rgba(255,255,255,.38);box-shadow:0 6px 16px rgba(70,45,70,.14);transform:translateY(-4px)}
+.primary,.log-today{background:var(--fm-primary-strong)!important;background-image:none!important;color:#fff!important;border:1px solid rgba(255,255,255,.3);box-shadow:0 7px 18px rgba(70,45,70,.12)!important}
+.secondary,.round-btn{background:var(--fm-soft)!important;background-image:none!important;color:var(--fm-primary-strong)!important;border:1px solid var(--fm-line)!important}
+.day.period{background:#f4c4d5!important;color:#783d58!important;border:1px solid #e9a9c0!important}
+.day.predicted{background:#f8e5ed!important;color:#9a5878!important;border:1px dashed #d9a1ba!important}
+.day.fertile{background:#d9f0e6!important;color:#397a62!important;border:1px solid #a8d9c3!important}
+.day.ovulation{background:#f7dfaa!important;color:#805a18!important;border:1px solid #e9c978!important}
+.week-day.current{background:var(--fm-soft)!important;border:1px solid var(--fm-primary)!important}
+.week-day.period-day{background:#f4c4d5!important;color:#783d58!important}
+.week-day.fertile-day{background:#d9f0e6!important;color:#397a62!important}
+.palette-choice{background:var(--glass-surface)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* A richer but calm dark appearance, avoiding flat black and neon accents */
+body.dark{--fm-bg:#211923;--fm-card:#302532;--fm-ink:#f7edf4;--fm-muted:#c5b4c1;--fm-line:#594456;--fm-soft:#443044;--fm-primary:#d6a8c2;--fm-primary-strong:#c18aaa;--glass-surface:rgba(48,37,50,.82);--glass-line:rgba(221,190,215,.16);--glass-shadow:0 12px 32px rgba(0,0,0,.2);background:#211923!important;color:#f7edf4}
+body.dark .topbar,body.dark .bottom-nav{background:var(--glass-surface)!important;border-color:var(--glass-line)!important}
+body.dark .panel,body.dark .metric-card,body.dark .first-cycle-card,body.dark .settings-section,body.dark .cycle-outlook,body.dark .home-shortcut{background:var(--glass-surface)!important;border-color:var(--glass-line)!important;color:var(--fm-ink)}
+body.dark .cycle-summary{background:#443044!important;border-color:#594456!important}
+body.dark .cycle-copy h2,body.dark .cycle-copy p,body.dark .cycle-copy small,body.dark .cycle-ring-label strong,body.dark .cycle-ring-label span{color:var(--fm-ink)!important}
+body.dark .icon-btn,body.dark .palette-choice{background:rgba(65,49,68,.82)!important;color:var(--fm-ink)!important;border-color:var(--glass-line)!important}
+body.dark .nav-item{color:#c5b4c1}
+body.dark .nav-item.active{background:#443044!important;color:#f0c5dc!important}
+body.dark .nav-item.log-nav,body.dark .primary,body.dark .log-today{background:#a96f91!important;color:#fff!important}
+body.dark .day.period{background:#694052!important;color:#ffd9e6!important;border-color:#98617b!important}
+body.dark .day.predicted{background:#503747!important;color:#f0c9dc!important;border-color:#a36e8b!important}
+body.dark .day.fertile{background:#294b40!important;color:#c8f1df!important;border-color:#4f9076!important}
+body.dark .day.ovulation{background:#574522!important;color:#ffe3a0!important;border-color:#9c7b37!important}
+@media(prefers-reduced-transparency:reduce){.topbar,.bottom-nav,.panel,.metric-card,.first-cycle-card,.settings-section,.cycle-outlook,.home-shortcut{backdrop-filter:none;-webkit-backdrop-filter:none}}
