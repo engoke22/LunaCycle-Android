@@ -68,3 +68,6 @@ html,body{background:var(--fm-bg)!important;color:var(--fm-ink)}
 .outlook-item div{display:grid;gap:3px}.outlook-item small{font-size:9px;color:var(--fm-muted)}.outlook-item strong{font-size:12px;color:var(--fm-ink)}.outlook-note{font-size:9px;line-height:1.45;color:var(--fm-muted);margin:1px 0 0}
 body.dark .cycle-outlook,body.dark .palette-choice{background:#211a24!important;color:#f3eaf2;border-color:#382b3a}
 body.dark .palette-choice.selected{background:#332538!important}
+
+/* Enforce flat, solid-colour surfaces throughout the app. */
+*{background-image:none!important}
