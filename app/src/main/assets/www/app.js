@@ -273,7 +273,7 @@
     $("#settingCycle").value=String(prefs.cycleLength||28);$("#settingPeriod").value=String(prefs.periodLength||5);$("#remindTime").value=prefs.remind||"";
     document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(prefs.palette)?prefs.palette:"rose";
     document.documentElement.lang=prefs.language==="sw"?"sw":"en";document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
-    $("#themeToggle").setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
+    $("#themeToggle")?.setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
     $("#notificationNote").textContent="Daily reminders are scheduled by Android and can arrive when Flow Mate is closed.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
