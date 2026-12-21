@@ -149,6 +149,7 @@
     if(id==="insights")renderInsights();
     if(id==="home")renderHome();
     if(id==="settings")renderSettings();
+    if(id==="about"){}
     if(id==="log" && !$("#logDate").value)$("#logDate").value=selectedDate||todayISO();
     window.scrollTo({top:0,behavior:"smooth"});
     location.hash=id;
@@ -158,7 +159,7 @@
   // dashboard widgets. This keeps every primary screen reachable.
   document.addEventListener("click", function(event) {
     const target = event.target && event.target.closest
-      ? event.target.closest(".nav-item[data-view], [data-go]")
+      ? event.target.closest(".nav-item[data-view], .drawer-link[data-view], [data-go]")
       : null;
     if (!target) return;
     const id = target.dataset.view || target.dataset.go;
@@ -353,6 +354,11 @@
     renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();applyLanguage();
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
+    const openMenu=()=>{const menu=$("#sideMenu"),backdrop=$("#menuBackdrop");menu.classList.add("open");backdrop.hidden=false;document.body.classList.add("menu-open");$("#menuOpen").setAttribute("aria-expanded","true");menu.setAttribute("aria-hidden","false");};
+    const closeMenu=()=>{const menu=$("#sideMenu"),backdrop=$("#menuBackdrop");menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("menu-open");$("#menuOpen").setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");};
+    $("#menuOpen").addEventListener("click",openMenu);$("#menuClose").addEventListener("click",closeMenu);$("#menuBackdrop").addEventListener("click",closeMenu);
+    $("#sideMenu").addEventListener("click",e=>{if(e.target.closest(".drawer-link"))closeMenu();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
     $("#themeToggle").addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
     const savePreference=()=>{prefs.cycleLength=Number($("#settingCycle").value);prefs.periodLength=Number($("#settingPeriod").value);prefs.remind=$("#remindTime").value;savePrefs();if(window.LunaNative)LunaNative.setDailyReminder(prefs.remind);renderHome();renderCalendar();renderInsights();renderSettings();};
     $("#profileName").addEventListener("change",()=>{prefs.profileName=$("#profileName").value.trim().slice(0,60);savePrefs();renderHome();});
