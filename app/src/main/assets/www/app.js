@@ -67,11 +67,11 @@
   function openChat(){$("#assistantHint").textContent="Ask about your cycle, symptoms or the app."; $("#chat").hidden=false;if(!$("#chatLog").children.length)bubble("ai","Hi, I'm **Flow Mate assistant**. Ask me about your cycle, symptoms, or how to get more from Flow Mate. I share general information, not medical advice.");$("#chatIn").focus();}
   function loadRecords(){ try { const x=JSON.parse(localStorage.getItem(STORE_KEY)||"{}"); if(x&&x.enc===1&&x.ct){encBlob=x;locked=true;return {};} return x && typeof x==="object" && !Array.isArray(x) ? x : {}; } catch { return {}; } }
   function loadPrefs(){
-    const defaults={cycleLength:28,periodLength:5,theme:"light",language:"en",fertility:"on"};
+    const defaults={cycleLength:28,periodLength:5,theme:"light",palette:"rose",language:"en",fertility:"on"};
     try{
       const saved=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");
       if(!saved||typeof saved!=="object"||Array.isArray(saved))return defaults;
-      delete saved.profilePhone;delete saved.profileEmail;delete saved.palette;delete saved.syncOn;delete saved.lastSync;
+      delete saved.profilePhone;delete saved.profileEmail;delete saved.syncOn;delete saved.lastSync;
       const clean={...defaults,...saved};localStorage.setItem(PREF_KEY,JSON.stringify(clean));return clean;
     }catch{return defaults;}
   }
@@ -124,14 +124,12 @@
   }
   function predictedDayType(date){
     const e=estimateCycle(); if(!e.last)return "";
-    const len=clamp(Math.round(e.typical),15,60), diff=dayDiff(e.last,date);
-    if(diff<0||diff>len*2)return "";
-    const offset=((diff%len)+len)%len;
     const periodLen=clamp(Number(prefs.periodLength)||5,2,10);
-    if(offset>=0&&offset<periodLen&&date>e.last)return "predicted";
-    // Broad, explicitly uncertain estimate around roughly two weeks before next expected period.
-    const daysToNext=len-offset;
-    if(prefs.fertility!=="off"&&daysToNext>=10&&daysToNext<=18&&date>e.last)return "fertile";
+    const next=e.next<todayISO()?addDays(e.next,clamp(Math.round(e.typical),15,60)):e.next;
+    const shift=dayDiff(e.next,next),low=addDays(e.low,shift),high=addDays(e.high,shift);
+    if(date>=low&&date<=addDays(high,periodLen-1))return "predicted";
+    const fertileStart=addDays(next,-18),fertileEnd=addDays(next,-10);
+    if(prefs.fertility!=="off"&&date>=fertileStart&&date<=fertileEnd)return "fertile";
     return "";
   }
   function getPhase(){
@@ -262,13 +260,13 @@
   function renderSettings(){
     $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";
     $("#settingCycle").value=String(prefs.cycleLength||28);$("#settingPeriod").value=String(prefs.periodLength||5);$("#remindTime").value=prefs.remind||"";
-    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette="plum";
+    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(prefs.palette)?prefs.palette:"rose";
     document.documentElement.lang=prefs.language==="sw"?"sw":"en";document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
     $("#themeToggle").setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
     $("#notificationNote").textContent="Daily reminders are scheduled by Android and can arrive when Flow Mate is closed.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
-    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":key==="palette"?"rose":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
   async function exportBackup(){
     try{
@@ -322,12 +320,13 @@
         if(data.formatVersion!==1&&data.formatVersion!==2)throw Error("Unsupported backup version");
         if(!confirm("Importing replaces the current records and ordinary preferences on this device. Your current passcode and encryption settings will be preserved. Continue?"))return;
         const incoming=cleanRecords(data.records);
-        const allowed={cycleLength:28,periodLength:5,theme:"light",language:"en",fertility:"on",remind:"",aiShare:false,profileName:""};
+        const allowed={cycleLength:28,periodLength:5,theme:"light",palette:"rose",language:"en",fertility:"on",remind:"",aiShare:false,profileName:""};
         const rawPrefs=data.preferences&&typeof data.preferences==="object"&&!Array.isArray(data.preferences)?data.preferences:{};
         const importedPrefs={...allowed,...rawPrefs};
         importedPrefs.cycleLength=clamp(Number(importedPrefs.cycleLength)||28,21,35);
         importedPrefs.periodLength=clamp(Number(importedPrefs.periodLength)||5,2,10);
         importedPrefs.theme=importedPrefs.theme==="dark"?"dark":"light";
+        importedPrefs.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(importedPrefs.palette)?importedPrefs.palette:"rose";
         importedPrefs.fertility=importedPrefs.fertility==="off"?"off":"on";
         importedPrefs.remind=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(importedPrefs.remind)?importedPrefs.remind:"";
         importedPrefs.aiShare=importedPrefs.aiShare===true;
@@ -350,8 +349,8 @@
     for(let i=-3;i<=3;i++){const d=addDays(today,i),date=new Date(d+"T12:00:00");week+='<button type="button" class="week-day'+(i===0?" current":"")+'" data-day="'+d+'" aria-label="'+fmt(d,{weekday:"long",month:"long",day:"numeric"})+'"><span>'+date.toLocaleDateString(undefined,{weekday:"narrow"})+'</span><strong>'+date.getDate()+'</strong></button>';}
     week+='</div>';
     if(!e.last){box.innerHTML=week+'<article class="first-cycle-card"><div class="first-cycle-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></div><h2>When did your last period start?</h2><p>Start with the first day of your most recent period. You can add the rest as you go.</p><button type="button" class="primary" data-go="log">Add period start</button></article>';return;}
-    const day=Math.max(1,dayDiff(e.last,today)+1),progress=clamp(day/len,0,1),phase=getPhase(),next=dayDiff(today,e.next)<0?addDays(e.next,len):e.next,offset=314.16*(1-progress);
-    box.innerHTML=week+'<article class="cycle-summary"><div class="cycle-ring-wrap"><svg class="cycle-ring" viewBox="0 0 120 120" role="img" aria-label="Cycle day '+day+' of an estimated '+len+' day cycle"><circle class="ring-base" cx="60" cy="60" r="50"/><circle class="ring-value" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="'+offset+'"/></svg><div class="cycle-ring-label"><strong>'+day+'</strong><span>Cycle day</span></div></div><div class="cycle-copy"><span class="phase-label">'+escapeHTML(phase)+'</span><h2>Your cycle today</h2><p>Estimated next period: <strong>'+fmt(next,{month:"short",day:"numeric"})+'</strong></p><small>Based on your recorded dates and usual cycle length.</small></div></article><button type="button" class="primary log-today" data-go="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log today</button>'+'<div class="home-shortcuts"><button type="button" class="home-shortcut" data-go="calendar"><span class="shortcut-icon">◷</span><span><strong>Cycle calendar</strong><small>View your dates</small></span></button><button type="button" class="home-shortcut" data-go="log"><span class="shortcut-icon">＋</span><span><strong>Save day</strong><small>Add today details</small></span></button></div>';
+    const day=Math.max(1,dayDiff(e.last,today)+1),progress=clamp(day/len,0,1),phase=getPhase(),next=dayDiff(today,e.next)<0?addDays(e.next,len):e.next,shift=dayDiff(e.next,next),periodFrom=addDays(e.low,shift),periodTo=addDays(e.high,shift),fertileFrom=addDays(next,-18),fertileTo=addDays(next,-10),ovulationDay=addDays(next,-14),offset=314.16*(1-progress);
+    box.innerHTML=week+'<article class="cycle-summary"><div class="cycle-ring-wrap"><svg class="cycle-ring" viewBox="0 0 120 120" role="img" aria-label="Cycle day '+day+' of an estimated '+len+' day cycle"><circle class="ring-base" cx="60" cy="60" r="50"/><circle class="ring-value" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="'+offset+'"/></svg><div class="cycle-ring-label"><strong>'+day+'</strong><span>Cycle day</span></div></div><div class="cycle-copy"><span class="phase-label">'+escapeHTML(phase)+'</span><h2>Your cycle today</h2><p>Estimated next period: <strong>'+fmt(next,{month:"short",day:"numeric"})+'</strong></p><small>Based on your recorded dates and usual cycle length.</small></div></article><button type="button" class="primary log-today" data-go="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log today</button>'+'<div class="home-shortcuts"><button type="button" class="home-shortcut" data-go="calendar"><span class="shortcut-icon">◷</span><span><strong>Cycle calendar</strong><small>View your dates</small></span></button><button type="button" class="home-shortcut" data-go="log"><span class="shortcut-icon">＋</span><span><strong>Save day</strong><small>Add today details</small></span></button></div>'+'<section class="cycle-outlook" aria-label="Upcoming cycle estimates"><div class="outlook-item period-outlook"><span class="outlook-dot"></span><div><small>Next possible period</small><strong>'+fmt(periodFrom,{month:"short",day:"numeric"})+' – '+fmt(periodTo,{month:"short",day:"numeric"})+'</strong></div></div><div class="outlook-item fertile-outlook"><span class="outlook-dot"></span><div><small>Possible fertile days</small><strong>'+fmt(fertileFrom,{month:"short",day:"numeric"})+' – '+fmt(fertileTo,{month:"short",day:"numeric"})+'</strong><small>Possible ovulation: '+fmt(ovulationDay,{month:"short",day:"numeric"})+'</small></div></div><p class="outlook-note">Calendar estimates only. Dates can shift and are not suitable for avoiding pregnancy.</p></section>;
   }
   window.renderRing=renderRing;
   function init(){
