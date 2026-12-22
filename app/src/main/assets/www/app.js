@@ -162,6 +162,10 @@
     if(backdrop)backdrop.hidden=true;
     if(trigger)trigger.setAttribute("aria-expanded","false");
     document.body.classList.remove("menu-open");
+    // WebView can retain a horizontal scroll offset after a drawer transition.
+    document.documentElement.scrollLeft=0;
+    document.body.scrollLeft=0;
+    window.scrollTo(0,0);
   }
   resetDrawer();
   // Menu controls are delegated globally so they still work if an optional
