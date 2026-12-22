@@ -228,3 +228,18 @@ body.dark .side-menu{background:var(--fm-card)!important}
 .drawer-theme-toggle{margin-top:13px!important;padding-top:15px!important}.drawer-footer{font-size:11px!important;padding-top:18px!important}
 .page-title h1{font-size:25px!important}.page-title p{font-size:12px!important}
 @media(max-width:380px){.flowmate-topbar{padding-left:13px;padding-right:13px}.flowmate-topbar-copy strong{font-size:18px}.menu-open{right:12px!important}.side-menu{width:min(90vw,350px)!important}}
+
+/* Hard reset for the Android WebView drawer: anchor it to the physical left edge. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+.app-shell{width:100%!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important;transform:none!important}
+.flowmate-topbar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%!important;height:calc(64px + env(safe-area-inset-top))!important;box-sizing:border-box!important;padding:env(safe-area-inset-top) 68px 0 16px!important}
+.flowmate-topbar-mark{display:block!important;width:42px!important;height:42px!important;object-fit:cover!important;flex:0 0 42px!important;border-radius:14px!important;border:1px solid #e4cbd9!important;box-shadow:0 3px 10px rgba(88,48,78,.12)!important}
+.flowmate-topbar-copy strong{font-size:20px!important;letter-spacing:-.25px!important}
+.flowmate-topbar-copy span{font-size:11px!important}
+#mainContent{padding-top:18px!important}
+#sideMenu{position:fixed!important;inset:0 auto 0 0!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:min(88vw,360px)!important;max-width:360px!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;direction:ltr!important;transform:none!important;z-index:1001!important;visibility:hidden!important;pointer-events:none!important}
+#sideMenu.open{left:0!important;right:auto!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
+#menuBackdrop{position:fixed!important;inset:0!important;z-index:1000!important}
+.drawer-mark{display:block!important;width:48px!important;height:48px!important;object-fit:cover!important;flex:0 0 48px!important;border-radius:15px!important;border:1px solid #e4cbd9!important}
+.drawer-brand strong{font-size:20px!important}
+.drawer-link{font-size:13px!important;min-height:49px!important}
