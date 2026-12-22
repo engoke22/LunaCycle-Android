@@ -13,11 +13,6 @@
   <div id="splash" class="splash-screen" aria-label="Flow Mate loading"><img src="./icons/icon.svg" width="76" height="76" alt=""><strong>Flow Mate</strong><small>Cycle tracking, made clear</small></div>
   <div id="lock" hidden><div class="lock-card"><h2>Flow Mate</h2><input id="lockPin" type="password" autocomplete="off" placeholder="Passcode"><button id="lockBtn" class="primary" type="button">Unlock</button><p id="lockMsg" class="tiny"></p></div></div>
   <p id="startupNotice" role="alert" hidden ></p>
-  <div class="app-shell">
-    <header class="flowmate-topbar" aria-label="Flow Mate app header">
-      <img class="flowmate-topbar-mark" src="./icons/icon.svg" alt="" aria-hidden="true">
-      <div class="flowmate-topbar-copy"><strong>Flow Mate</strong><span>Your cycle companion</span></div>
-    </header>
     <button id="menuOpen" class="menu-open glass-control" type="button" aria-label="Open navigation menu" aria-controls="sideMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div id="menuBackdrop" class="menu-backdrop" hidden></div>
     <aside id="sideMenu" class="side-menu" aria-label="Flow Mate navigation" aria-hidden="true">
@@ -35,6 +30,13 @@
       <button class="drawer-link drawer-theme-toggle" id="themeToggle" type="button"><span>☼</span>Toggle light / dark theme</button>
       <div class="drawer-footer"><span class="drawer-footer-dot"></span><span>Made with care by Lesley Engoke</span></div>
     </aside>
+
+  <div class="app-shell">
+    <header class="flowmate-topbar" aria-label="Flow Mate app header">
+      <img class="flowmate-topbar-mark" src="./icons/icon.svg" alt="" aria-hidden="true">
+      <div class="flowmate-topbar-copy"><strong>Flow Mate</strong><span>Your cycle companion</span></div>
+    </header>
+
 
     <main id="mainContent">
       <section id="home" class="view active">
