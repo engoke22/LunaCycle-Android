@@ -39,7 +39,7 @@ p{line-height:1.55}
 .drawer-theme-toggle{margin-top:10px;border-top:1px solid var(--fm-line);border-radius:0;padding-top:15px}
 .drawer-footer{display:flex;align-items:center;gap:8px;margin-top:auto;padding:17px 3px 4px;border-top:1px solid var(--fm-line);font-size:10px;color:var(--fm-muted)}
 .drawer-footer-dot{width:7px;height:7px;border-radius:50%;background:var(--fm-primary-strong)}
-body.menu-open{overflow:hidden}
+body.drawer-visible{overflow:hidden}
 #homeRing{display:grid;gap:14px;width:100%;min-width:0}
 .week-strip{display:grid;width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:2px 0 3px}
 .week-day{display:grid;justify-items:center;align-content:center;gap:6px;min-width:0;min-height:91px;padding:8px 2px;border:1px solid var(--fm-line);border-radius:19px;background:var(--fm-card);color:var(--fm-muted)}
@@ -256,5 +256,5 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 #sideMenu .drawer-head{flex:0 0 auto!important}
 #sideMenu .drawer-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 #sideMenu .drawer-link{width:100%!important;text-align:left!important;justify-content:flex-start!important}
-body.menu-open{overflow:hidden!important;touch-action:none}
-body.menu-open #menuBackdrop{touch-action:manipulation}
+body.drawer-visible{overflow:hidden!important;touch-action:none}
+body.drawer-visible #menuBackdrop{touch-action:manipulation}
