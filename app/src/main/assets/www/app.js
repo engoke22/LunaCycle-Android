@@ -171,12 +171,29 @@
   // Menu controls are delegated globally so they still work if an optional
   // screen widget fails during the rest of app initialisation.
   document.addEventListener("click",function(event){
-    const open=event.target.closest("#menuOpen");
-    const close=event.target.closest("#menuClose, #menuBackdrop");
+    const el=event.target&&event.target.closest?event.target:null;
+    if(!el)return;
+    const open=el.closest("#menuOpen");
+    const close=el.closest("#menuClose, #menuBackdrop");
     const menu=document.getElementById("sideMenu"),backdrop=document.getElementById("menuBackdrop"),trigger=document.getElementById("menuOpen");
     if(!menu||!backdrop||!trigger)return;
-    if(open){event.preventDefault();menu.classList.add("open");backdrop.hidden=false;document.body.classList.add("menu-open");trigger.setAttribute("aria-expanded","true");menu.setAttribute("aria-hidden","false");}
-    if(close){event.preventDefault();menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("menu-open");trigger.setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}
+    if(open){
+      event.preventDefault();
+      menu.classList.add("open");
+      backdrop.hidden=false;
+      document.body.classList.add("menu-open");
+      trigger.setAttribute("aria-expanded","true");
+      menu.setAttribute("aria-hidden","false");
+      return;
+    }
+    if(close){
+      event.preventDefault();
+      menu.classList.remove("open");
+      backdrop.hidden=true;
+      document.body.classList.remove("menu-open");
+      trigger.setAttribute("aria-expanded","false");
+      menu.setAttribute("aria-hidden","true");
+    }
   });
   document.addEventListener("keydown",function(event){
     if(event.key!=="Escape")return;
@@ -194,6 +211,12 @@
     if (!id) return;
     event.preventDefault();
     if (id === "log") loadLogForm(selectedDate || todayISO());
+    const drawer=document.getElementById("sideMenu"),shade=document.getElementById("menuBackdrop"),opener=document.getElementById("menuOpen");
+    if(drawer)drawer.classList.remove("open");
+    if(shade)shade.hidden=true;
+    document.body.classList.remove("menu-open");
+    if(opener)opener.setAttribute("aria-expanded","false");
+    if(drawer)drawer.setAttribute("aria-hidden","true");
     showView(id);
   });
   function renderHome(){
