@@ -161,7 +161,7 @@
     if(menu){menu.classList.remove("open");menu.setAttribute("aria-hidden","true");}
     if(backdrop)backdrop.hidden=true;
     if(trigger)trigger.setAttribute("aria-expanded","false");
-    document.body.classList.remove("menu-open");
+    document.body.classList.remove("drawer-visible");
     // WebView can retain a horizontal scroll offset after a drawer transition.
     document.documentElement.scrollLeft=0;
     document.body.scrollLeft=0;
@@ -181,7 +181,7 @@
       event.preventDefault();
       menu.classList.add("open");
       backdrop.hidden=false;
-      document.body.classList.add("menu-open");
+      document.body.classList.add("drawer-visible");
       trigger.setAttribute("aria-expanded","true");
       menu.setAttribute("aria-hidden","false");
       return;
@@ -190,7 +190,7 @@
       event.preventDefault();
       menu.classList.remove("open");
       backdrop.hidden=true;
-      document.body.classList.remove("menu-open");
+      document.body.classList.remove("drawer-visible");
       trigger.setAttribute("aria-expanded","false");
       menu.setAttribute("aria-hidden","true");
     }
@@ -198,7 +198,7 @@
   document.addEventListener("keydown",function(event){
     if(event.key!=="Escape")return;
     const menu=document.getElementById("sideMenu"),backdrop=document.getElementById("menuBackdrop"),trigger=document.getElementById("menuOpen");
-    if(menu&&backdrop&&trigger){menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("menu-open");trigger.setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}
+    if(menu&&backdrop&&trigger){menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("drawer-visible");trigger.setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}
   });
   // Delegated navigation is registered before init(), independently of optional
   // dashboard widgets. This keeps every primary screen reachable.
@@ -214,7 +214,7 @@
     const drawer=document.getElementById("sideMenu"),shade=document.getElementById("menuBackdrop"),opener=document.getElementById("menuOpen");
     if(drawer)drawer.classList.remove("open");
     if(shade)shade.hidden=true;
-    document.body.classList.remove("menu-open");
+    document.body.classList.remove("drawer-visible");
     if(opener)opener.setAttribute("aria-expanded","false");
     if(drawer)drawer.setAttribute("aria-hidden","true");
     showView(id);
@@ -408,7 +408,7 @@
     renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();applyLanguage();
     $("#reportFrom").value=addDays(todayISO(),-90);$("#reportTo").value=todayISO();
     $$("[data-symptom]").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("selected")));
-    $("#sideMenu").addEventListener("click",e=>{if(e.target.closest(".drawer-link")){const menu=$("#sideMenu"),backdrop=$("#menuBackdrop");menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("menu-open");$("#menuOpen").setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}});
+    $("#sideMenu").addEventListener("click",e=>{if(e.target.closest(".drawer-link")){const menu=$("#sideMenu"),backdrop=$("#menuBackdrop");menu.classList.remove("open");backdrop.hidden=true;document.body.classList.remove("drawer-visible");$("#menuOpen").setAttribute("aria-expanded","false");menu.setAttribute("aria-hidden","true");}});
     $("#themeToggle")?.addEventListener("click",()=>{prefs.theme=(prefs.theme||"light")==="dark"?"light":"dark";savePrefs();renderSettings();toast(prefs.theme==="dark"?"Plum night theme enabled.":"Plum light theme enabled.");});
     const savePreference=()=>{prefs.cycleLength=Number($("#settingCycle").value);prefs.periodLength=Number($("#settingPeriod").value);prefs.remind=$("#remindTime").value;savePrefs();if(window.LunaNative)LunaNative.setDailyReminder(prefs.remind);renderHome();renderCalendar();renderInsights();renderSettings();};
     $("#profileName").addEventListener("change",()=>{prefs.profileName=$("#profileName").value.trim().slice(0,60);savePrefs();renderHome();});
