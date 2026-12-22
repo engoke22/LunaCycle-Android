@@ -278,3 +278,15 @@ body.drawer-visible #menuBackdrop{touch-action:manipulation}
 .storage-status{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--fm-line);border-radius:12px;background:var(--fm-soft);color:var(--fm-muted);font-size:10px;line-height:1.5}
 .storage-status strong{color:var(--fm-primary-strong);font-weight:650}
 @media(max-width:360px){.bottom-nav .nav-item small{font-size:8px!important}.bottom-nav .nav-item svg{width:18px!important;height:18px!important}.bottom-nav{gap:1px!important;padding-left:5px!important;padding-right:5px!important}}
+
+/* Keep legacy components, charts, form controls and navigation in sync with every palette. */
+:root[data-palette]{--bg:var(--fm-bg)!important;--surface:var(--fm-card)!important;--surface-muted:var(--fm-soft)!important;--text:var(--fm-ink)!important;--muted:var(--fm-muted)!important;--plum:var(--fm-primary)!important;--plum-deep:var(--fm-primary-strong)!important;--plum-soft:var(--fm-soft)!important;--accent:var(--fm-primary-strong)!important;--line:var(--fm-line)!important;--theme-bg:var(--fm-bg)!important;--theme-card:var(--fm-card)!important;--theme-text:var(--fm-ink)!important;--theme-muted:var(--fm-muted)!important;--theme-primary:var(--fm-primary)!important;--theme-strong:var(--fm-primary-strong)!important;--theme-soft:var(--fm-soft)!important;--theme-line:var(--fm-line)!important}
+:root[data-palette] .bottom-nav{background:var(--fm-card)!important;border-color:var(--fm-line)!important}
+:root[data-palette] .nav-item{color:var(--fm-muted)!important}
+:root[data-palette] .nav-item.active{color:var(--fm-primary-strong)!important}
+:root[data-palette] .nav-item.log-nav{background:var(--fm-soft)!important;color:var(--fm-primary-strong)!important}
+:root[data-palette] .settings-section,:root[data-palette] .panel,:root[data-palette] .metric-card,:root[data-palette] .form-panel{background:var(--fm-card)!important;border-color:var(--fm-line)!important}
+:root[data-palette] .primary,:root[data-palette] button.primary{background:var(--fm-primary-strong)!important;border-color:var(--fm-primary-strong)!important;color:#fff!important}
+:root[data-palette] .secondary,:root[data-palette] button.secondary{background:var(--fm-soft)!important;border-color:var(--fm-line)!important;color:var(--fm-primary-strong)!important}
+:root[data-palette] .palette-choice.selected,:root[data-palette] .segmented button.selected{background:var(--fm-soft)!important;border-color:var(--fm-primary-strong)!important;color:var(--fm-primary-strong)!important}
+:root[data-palette] input:focus,:root[data-palette] select:focus,:root[data-palette] textarea:focus{border-color:var(--fm-primary-strong)!important;outline-color:var(--fm-primary)!important}
