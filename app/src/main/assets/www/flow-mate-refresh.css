@@ -165,7 +165,6 @@ body.dark .profile-field input,body.dark .profile-field select{background:#392d3
 :root[data-palette] .mini-bar-col:last-child span{background:var(--theme-strong)!important;border-color:var(--theme-strong)!important}
 :root[data-palette] .danger{background:var(--theme-soft)!important;border-color:var(--theme-primary)!important;color:var(--theme-strong)!important}
 body.dark{--bg:#19151a}
-body.dark:has(html[data-palette]){background:var(--theme-dark)}
 body.dark{--fm-bg:color-mix(in srgb,var(--theme-dark) 84%,#000);--fm-card:color-mix(in srgb,var(--theme-dark) 78%,#fff 5%);--fm-ink:#f8f4f7;--fm-muted:color-mix(in srgb,var(--theme-primary) 35%,#fff);--fm-line:color-mix(in srgb,var(--theme-primary) 22%,#29232b);--fm-soft:color-mix(in srgb,var(--theme-strong) 24%,#29232b);--fm-primary:var(--theme-primary);--fm-primary-strong:var(--theme-primary);--plum:var(--theme-primary);--plum-deep:var(--theme-dark);--plum-soft:var(--fm-soft);--accent:var(--theme-primary);--bg:color-mix(in srgb,var(--theme-dark) 84%,#000);--surface:var(--fm-card);--surface-muted:var(--fm-soft);--text:#f8f4f7;--muted:var(--fm-muted);--line:var(--fm-line);--glass-surface:color-mix(in srgb,var(--fm-card) 90%,transparent);--glass-line:color-mix(in srgb,var(--theme-primary) 24%,transparent);background:var(--bg)!important;color:var(--text)!important}
 body.dark .topbar,body.dark .bottom-nav{background:var(--glass-surface)!important;border-color:var(--fm-line)!important}
 body.dark .side-menu{background:var(--glass-surface)!important;border-color:var(--fm-line)!important}
