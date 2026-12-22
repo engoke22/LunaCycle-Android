@@ -227,15 +227,15 @@
     $("#mood").value=r.mood||"";$("#sleep").value=r.sleep==null?"":r.sleep;$("#bbt").value=r.bbt==null?"":r.bbt;$("#meds").value=r.meds||"";$("#pain").value=r.pain==null?"":String(r.pain);$("#notes").value=r.notes||"";
   }
   function clearLogForm(){loadLogForm($("#logDate").value||todayISO());$$('input[name="flow"]').forEach(x=>x.checked=x.value==="none");$$("#symptomChoices input").forEach(x=>x.checked=false);$("#mood").value="";$("#pain").value="";$("#notes").value="";$("#sleep").value="";$("#bbt").value="";$("#meds").value="";}
-  async function saveLog(e){
-    e.preventDefault();const date=$("#logDate").value;if(!date||!validDateKey(date)||date>todayISO()){toast("Choose a valid date that is not in the future.");return;}
+  async function saveLog(e,silent=false){
+    e?.preventDefault?.();const date=$("#logDate").value;if(!date||!validDateKey(date)||date>todayISO()){if(!silent)toast("Choose a valid date that is not in the future.");return false;}
     const flow=$('input[name="flow"]:checked')?.value||"none";
-    const symptoms=$$("#symptomChoices input:checked").map(x=>x.value);
+    const symptoms=$("#symptomChoices input:checked").map(x=>x.value);
     const mood=$("#mood").value,pain=$("#pain").value,notes=$("#notes").value.trim(),sleep=$("#sleep").value,bbt=$("#bbt").value,meds=$("#meds").value.trim();
     if(flow==="none"&&!symptoms.length&&!mood&&pain===""&&!notes&&!sleep&&!bbt&&!meds){delete records[date];tomb(date);}
-    else records[date]={flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
-    try{const saved=await saveRecords();if(!saved)return;selectedDate=date;toast("Entry saved on this device.");renderHome();renderCalendar();renderInsights();showView("home");}
-    catch(err){toast("Could not save your entry on this device. Check available app storage.");}
+    else records[date]={...(records[date]||{}),flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
+    try{const saved=await saveRecords();if(!saved)return false;selectedDate=date;renderHome();renderCalendar();renderInsights();if(!silent){toast("Entry saved on this device.");showView("home");}return true;}
+    catch(err){if(!silent)toast("Could not save your entry on this device. Check available app storage.");return false;}
   }
   function renderInsights(){
     const lengths=cycleLengths().map(x=>x.days),recent=lengths.slice(-6),avg=average(recent),starts=periodStarts();
@@ -384,7 +384,12 @@
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
     $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
+    let autoSaveTimer=null,autoSaveRunning=false;
+    const queueAutoSave=()=>{clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(autoSaveRunning)return;autoSaveRunning=true;await saveLog(null,true);autoSaveRunning=false;},550);};
+    $("#logForm").addEventListener("input",e=>{if(e.target.id!=="logDate")queueAutoSave();});
+    $("#logForm").addEventListener("change",e=>{if(e.target.id!=="logDate")queueAutoSave();});
     $("#logDate").addEventListener("change",()=>{selectedDate=$("#logDate").value;const r=records[selectedDate];if(r)loadLogForm(selectedDate);});
+
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
     $("#logSelectedDay").addEventListener("click",()=>{loadLogForm(selectedDate);showView("log");});
