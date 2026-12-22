@@ -97,3 +97,28 @@ body.dark .form-panel input,body.dark .form-panel select,body.dark .form-panel t
 @media(max-width:430px){#mainContent{padding-left:13px!important;padding-right:13px!important}.week-strip{gap:5px}.week-day{min-height:84px;border-radius:16px}.week-day strong{width:31px;height:31px}.cycle-summary{gap:11px;padding:13px!important;min-height:145px}.cycle-ring-wrap{width:100px;height:100px;flex-basis:100px}.cycle-ring-label strong{font-size:30px}.cycle-copy h2{font-size:17px}.cycle-copy p{font-size:10px}.cycle-copy small{font-size:9px}.first-cycle-card{grid-template-columns:46px minmax(0,1fr);padding:15px!important}.first-cycle-mark{grid-column:1;grid-row:1/3;width:42px;height:42px}.first-cycle-card h2{grid-column:2;grid-row:1;font-size:19px}.first-cycle-card p{grid-column:2;grid-row:2;font-size:11px}.first-cycle-card button{grid-column:2;grid-row:3;justify-self:start;max-width:100%}.home-shortcut{padding:10px;min-height:75px}.home-shortcut strong{font-size:12px}.choice-row,.symptom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:600px){#mainContent{padding-left:24px!important;padding-right:24px!important}.app-shell{border-left:1px solid var(--fm-line);border-right:1px solid var(--fm-line)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Reference details: recent-cycle mini chart and neatly grouped settings */
+.cycle-history-mini{padding:15px 16px;border:1px solid var(--fm-line);border-radius:20px;background:var(--fm-card);box-shadow:var(--fm-shadow)}
+.mini-chart-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mini-chart-heading strong{font:600 15px Georgia,serif;color:var(--fm-ink)}
+.mini-chart-heading small{font-size:9px;color:var(--fm-muted)}
+.mini-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:12px;min-height:112px}
+.mini-bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.mini-bar-col strong{font-size:10px;color:var(--fm-muted)}
+.mini-bar-col span{display:block;width:min(100%,27px);min-height:18px;border:1px solid var(--fm-line);border-radius:12px 12px 5px 5px;background:var(--fm-soft)}
+.mini-bar-col:last-child span{background:var(--fm-primary-strong);border-color:var(--fm-primary-strong)}
+.mini-bar-col small{font-size:9px;color:var(--fm-muted);white-space:nowrap}
+.profile-avatar-row{display:flex;align-items:center;gap:11px;margin:2px 0 15px}
+.profile-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--fm-soft);border:1px solid var(--fm-line);color:var(--fm-primary-strong);font-size:22px}
+.profile-avatar-row>div:last-child{display:grid;gap:4px}.profile-avatar-row strong{font:600 16px Georgia,serif}.profile-avatar-row small{font-size:10px;color:var(--fm-muted)}
+.profile-field{display:grid;gap:6px;min-width:0;margin:0 0 11px;font-size:10px;font-weight:650;color:var(--fm-ink)}
+.profile-field input,.profile-field select{width:100%;min-width:0;min-height:41px;padding:9px 11px;border:1px solid var(--fm-line);border-radius:11px;background:var(--fm-card);color:var(--fm-ink);font-size:11px}
+.profile-settings .two-fields{gap:10px}
+.device-empty{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--fm-line);border-radius:14px;background:var(--fm-soft)}
+.device-symbol{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--fm-card);color:var(--fm-primary-strong);font-size:20px}
+.device-empty>div{display:grid;gap:4px}.device-empty strong{font-size:12px;color:var(--fm-ink)}.device-empty small{font-size:10px;line-height:1.45;color:var(--fm-muted)}
+body.dark .cycle-history-mini,body.dark .device-empty{background:var(--fm-card);border-color:var(--fm-line)}
+body.dark .mini-chart-heading strong,body.dark .profile-avatar-row strong,body.dark .profile-field{color:var(--fm-ink)}
+body.dark .profile-field input,body.dark .profile-field select{background:#392d3b;border-color:var(--fm-line);color:var(--fm-ink)}
+@media(max-width:430px){.mini-bars{gap:7px}.profile-settings .two-fields{gap:8px}}
