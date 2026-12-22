@@ -243,3 +243,18 @@ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!import
 .drawer-mark{display:block!important;width:48px!important;height:48px!important;object-fit:cover!important;flex:0 0 48px!important;border-radius:15px!important;border:1px solid #e4cbd9!important}
 .drawer-brand strong{font-size:20px!important}
 .drawer-link{font-size:13px!important;min-height:49px!important}
+
+
+/* Definitive Android WebView navigation fix. Keep the drawer at document level. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+.flowmate-topbar{padding-left:max(68px,calc((100vw - 760px)/2 + 68px))!important;padding-right:16px!important}
+#menuOpen.menu-open{position:fixed!important;top:calc(env(safe-area-inset-top) + 10px)!important;left:12px!important;right:auto!important;z-index:10002!important;width:44px!important;height:44px!important;display:grid!important;visibility:visible!important;pointer-events:auto!important;transform:none!important}
+#menuBackdrop{position:fixed!important;inset:0!important;z-index:10000!important;display:block}
+#menuBackdrop[hidden]{display:none!important}
+#sideMenu{position:fixed!important;display:flex!important;flex-direction:column!important;inset:0 auto 0 0!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:min(86vw,340px)!important;max-width:340px!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:10001!important;background:var(--fm-card,#fff)!important;border-right:1px solid var(--fm-line)!important;border-radius:0 20px 20px 0!important;box-shadow:16px 0 40px rgba(40,25,40,.18)!important;direction:ltr!important;visibility:hidden!important;pointer-events:none!important;transform:translate3d(-105%,0,0)!important;transition:transform .24s ease,visibility .24s ease!important}
+#sideMenu.open{left:0!important;right:auto!important;visibility:visible!important;pointer-events:auto!important;transform:translate3d(0,0,0)!important}
+#sideMenu .drawer-head{flex:0 0 auto!important}
+#sideMenu .drawer-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#sideMenu .drawer-link{width:100%!important;text-align:left!important;justify-content:flex-start!important}
+body.menu-open{overflow:hidden!important;touch-action:none}
+body.menu-open #menuBackdrop{touch-action:manipulation}
