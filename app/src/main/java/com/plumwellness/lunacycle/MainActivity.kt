@@ -71,6 +71,27 @@ class MainActivity : Activity() {
             }
         }
 
+        @JavascriptInterface fun setStatusBarColor(hexColor: String) {
+            runOnUiThread {
+                val parsed = try {
+                    Color.parseColor(hexColor)
+                } catch (_: IllegalArgumentException) {
+                    Color.rgb(146, 91, 124)
+                }
+                window.statusBarColor = parsed
+                if (Build.VERSION.SDK_INT >= 30) {
+                    window.insetsController?.setSystemBarsAppearance(
+                        0,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility =
+                        window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                }
+            }
+        }
+
         @JavascriptInterface fun isNativeApp(): Boolean = true
     }
 
