@@ -79,10 +79,17 @@
     if(locked)return Promise.resolve(false);
     const write=async()=>{
       if(locked)return false;
-      if(!vault){localStorage.setItem(STORE_KEY,JSON.stringify(records));return true;}
-      const snap=JSON.stringify(records),key=vault,iv=crypto.getRandomValues(new Uint8Array(12));
-      const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(snap)));
-      localStorage.setItem(STORE_KEY,JSON.stringify({enc:1,iv:b64(iv),ct:b64(ct)}));return true;
+      let raw;
+      if(!vault){raw=JSON.stringify(records);}
+      else{
+        const snap=JSON.stringify(records),key=vault,iv=crypto.getRandomValues(new Uint8Array(12));
+        const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(snap)));
+        raw=JSON.stringify({enc:1,iv:b64(iv),ct:b64(ct)});
+      }
+      localStorage.setItem(STORE_KEY,raw);
+      if(localStorage.getItem(STORE_KEY)!==raw)throw new Error("Storage verification failed");
+      updateStorageStatus();
+      return true;
     };
     // Recover the queue after a failed write so future saves can still succeed.
     const task=wq.catch(()=>{}).then(write);
@@ -90,8 +97,18 @@
     return wq;
   }
   function savePrefs(){
-    try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));return true;}
+    try{const raw=JSON.stringify(prefs);localStorage.setItem(PREF_KEY,raw);if(localStorage.getItem(PREF_KEY)!==raw)throw new Error("Preference storage verification failed");updateStorageStatus();return true;}
     catch(err){console.error("Flow Mate preferences save failed",err);toast("Could not save preferences. Check device storage and export a backup.");return false;}
+  }
+  function updateStorageStatus(){
+    const el=$("#storageStatus");if(!el)return;
+    try{
+      const recordsRaw=localStorage.getItem(STORE_KEY)||"{}",prefsRaw=localStorage.getItem(PREF_KEY)||"{}";
+      const bytes=(recordsRaw.length+prefsRaw.length)*2;
+      const kb=Math.max(1,Math.round(bytes/1024));
+      const count=Object.keys(records||{}).length;
+      el.innerHTML="<strong>On-device storage active</strong><span>"+count+" saved day(s)</span><span>About "+kb+" KB used by Flow Mate data</span><span>Writes are checked after saving</span>";
+    }catch(err){el.textContent="Storage could not be checked. Export a backup and check available device space.";}
   }
   function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600); }
   function escapeHTML(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -308,13 +325,20 @@
     $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";
     $("#profileCountry").value=prefs.profileCountry||"";$("#profileGender").value=prefs.profileGender||"";$("#profileDob").value=prefs.profileDob||"";$("#profilePhone").value=prefs.profilePhone||"";
     $("#settingCycle").value=String(prefs.cycleLength||28);$("#settingPeriod").value=String(prefs.periodLength||5);$("#remindTime").value=prefs.remind||"";
-    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(prefs.palette)?prefs.palette:"rose";const paletteStatus={rose:"#925b7c",lavender:"#75639e",blue:"#4776a8",mint:"#4d866d",peach:"#a66c50",sage:"#6b8057",ocean:"#4d818c",lilac:"#876098",sand:"#88734e",berry:"#955a73"};const statusMeta=document.querySelector('meta[name="theme-color"]');if(statusMeta)statusMeta.content=prefs.theme==="dark"?"#29232b":paletteStatus[document.documentElement.dataset.palette];
+    document.body.classList.toggle("dark",prefs.theme==="dark");
+    const allowedPalettes=["rose","lavender","blue","mint","peach","sage","ocean","lilac","sand","berry","plum","coral","teal","emerald","butter","sky","rosewood","cocoa"];
+    document.documentElement.dataset.palette=allowedPalettes.includes(prefs.palette)?prefs.palette:"rose";
+    const paletteStatus={rose:"#925b7c",lavender:"#75639e",blue:"#4776a8",mint:"#4d866d",peach:"#a66c50",sage:"#6b8057",ocean:"#4d818c",lilac:"#876098",sand:"#88734e",berry:"#955a73",plum:"#80508e",coral:"#b85f50",teal:"#397e78",emerald:"#39784e",butter:"#92762d",sky:"#4d78a8",rosewood:"#824b5b",cocoa:"#806044"};
+    const statusColor=paletteStatus[document.documentElement.dataset.palette]||paletteStatus.rose;
+    const statusMeta=document.querySelector('meta[name="theme-color"]');if(statusMeta)statusMeta.content=statusColor;
+    if(window.LunaNative&&typeof LunaNative.setStatusBarColor==="function")LunaNative.setStatusBarColor(statusColor);
     document.documentElement.lang=prefs.language==="sw"?"sw":"en";document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
     $("#themeToggle")?.setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
     $("#notificationNote").textContent="Daily reminders are scheduled by Android and can arrive when Flow Mate is closed.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
-    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":key==="palette"?"rose":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+    updateStorageStatus();
+    $("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":key==="palette"?"rose":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
   async function exportBackup(){
     try{
@@ -403,6 +427,8 @@
     box.innerHTML=week+'<article class="cycle-summary"><div class="cycle-ring-wrap"><svg class="cycle-ring" viewBox="0 0 120 120" role="img" aria-label="Cycle day '+day+' of an estimated '+len+' day cycle"><circle class="ring-base" cx="60" cy="60" r="50"/><circle class="ring-value" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="'+offset+'"/></svg><div class="cycle-ring-label"><strong>'+day+'</strong><span>Cycle day</span></div></div><div class="cycle-copy"><span class="phase-label">'+escapeHTML(phase)+'</span><h2>Your cycle today</h2><p>Estimated next period: <strong>'+fmt(next,{month:"short",day:"numeric"})+'</strong></p><small>Based on your recorded dates and usual cycle length.</small></div></article>'+historyChart+'<button type="button" class="primary log-today" data-go="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log today</button>'+'<div class="home-shortcuts"><button type="button" class="home-shortcut" data-go="calendar"><span class="shortcut-icon">◷</span><span><strong>Cycle calendar</strong><small>View your dates</small></span></button><button type="button" class="home-shortcut" data-go="log"><span class="shortcut-icon">＋</span><span><strong>Save day</strong><small>Add today details</small></span></button></div>'+'<section class="cycle-outlook" aria-label="Upcoming cycle estimates"><div class="outlook-item period-outlook"><span class="outlook-dot"></span><div><small>Next possible period</small><strong>'+fmt(periodFrom,{month:"short",day:"numeric"})+' – '+fmt(periodTo,{month:"short",day:"numeric"})+'</strong></div></div><div class="outlook-item fertile-outlook"><span class="outlook-dot"></span><div><small>Possible fertile days</small><strong>'+fmt(fertileFrom,{month:"short",day:"numeric"})+' – '+fmt(fertileTo,{month:"short",day:"numeric"})+'</strong><small>Possible ovulation: '+fmt(ovulationDay,{month:"short",day:"numeric"})+'</small></div></div><p class="outlook-note">Calendar estimates only. Dates can shift and are not suitable for avoiding pregnancy.</p></section><section class="home-care-card"><div class="care-icon" aria-hidden="true">✿</div><div><span class="care-kicker">A LITTLE SELF-CARE</span><strong>Your body has its own rhythm.</strong><p>Notice how you feel, rest when you need to, and keep logging your cycle to make your personal patterns clearer.</p></div><span class="care-spark" aria-hidden="true">✧</span></section><div class="cycle-colour-key" aria-label="Cycle calendar colour key"><span><i class="key-period"></i>Period</span><span><i class="key-fertile"></i>Fertile window</span><span><i class="key-ovulation"></i>Possible ovulation</span></div>';
   }
   window.renderRing=renderRing;
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")wq.catch(()=>{});});
+  window.addEventListener("pagehide",()=>{if(!locked&&!vault){try{localStorage.setItem(STORE_KEY,JSON.stringify(records));}catch(err){console.error("Flow Mate final storage flush failed",err);}}});
   function init(){
     observeLanguage();
     renderSettings();$("#logDate").value=todayISO();loadLogForm(todayISO());renderHome();window.renderRing();renderCalendar();renderInsights();applyLanguage();
