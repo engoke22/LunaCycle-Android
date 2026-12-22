@@ -155,6 +155,15 @@
     location.hash=id;
   }
 
+  // Always start with a closed, left-anchored drawer in Android WebView.
+  function resetDrawer(){
+    const menu=document.getElementById("sideMenu"),backdrop=document.getElementById("menuBackdrop"),trigger=document.getElementById("menuOpen");
+    if(menu){menu.classList.remove("open");menu.setAttribute("aria-hidden","true");}
+    if(backdrop)backdrop.hidden=true;
+    if(trigger)trigger.setAttribute("aria-expanded","false");
+    document.body.classList.remove("menu-open");
+  }
+  resetDrawer();
   // Menu controls are delegated globally so they still work if an optional
   // screen widget fails during the rest of app initialisation.
   document.addEventListener("click",function(event){
