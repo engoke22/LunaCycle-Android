@@ -132,13 +132,21 @@
         <button type="button" class="palette-choice" data-setting="palette" data-value="lilac"><i></i><span>Lilac</span></button>
         <button type="button" class="palette-choice" data-setting="palette" data-value="sand"><i></i><span>Sand</span></button>
         <button type="button" class="palette-choice" data-setting="palette" data-value="berry"><i></i><span>Berry</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="plum"><i></i><span>Plum</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="coral"><i></i><span>Coral</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="teal"><i></i><span>Teal</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="emerald"><i></i><span>Emerald</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="butter"><i></i><span>Butter</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="sky"><i></i><span>Powder Blue</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="rosewood"><i></i><span>Rosewood</span></button>
+        <button type="button" class="palette-choice" data-setting="palette" data-value="cocoa"><i></i><span>Cocoa</span></button>
       </div>
       <div class="setting-line"><span><strong>Language</strong><small>Choose your app language.</small></span><div class="segmented" role="group" aria-label="Language"><button type="button" data-setting="language" data-value="en">English</button><button type="button" data-setting="language" data-value="sw">Kiswahili</button></div></div></section>
     <section class="settings-section"><h2>Security settings</h2><div class="setting-line"><span><strong>App passcode</strong><small>Protect and encrypt your cycle records on this device.</small></span><button type="button" id="pinSet" class="secondary small">Set passcode</button></div><p class="settings-note">Your passcode cannot be recovered if you forget it. Keep a private backup.</p></section>
     <section class="settings-section"><h2>Notification settings</h2><label class="setting-line"><span><strong>Daily reminder</strong><small>Delivered by Android at this time.</small></span><input id="remindTime" type="time"></label><div class="setting-line"><span><strong>Notifications</strong><small>Allow reminders on this device.</small></span><button type="button" id="enableNotifications" class="secondary small">Enable</button></div><p id="notificationNote" class="settings-note"></p></section>
     <section class="settings-section linked-devices"><h2>Linked devices</h2><div class="device-empty"><span class="device-symbol">⌚</span><div><strong>No linked devices</strong><small>Wearable and smartwatch syncing is not available in this version.</small></div></div></section>
     <section class="settings-section"><h2>Tracking</h2><div class="setting-line"><span><strong>Fertility estimates</strong><small>Show or hide the broad calendar estimate.</small></span><div class="segmented" role="group" aria-label="Fertility estimates"><button type="button" data-setting="fertility" data-value="on">Show</button><button type="button" data-setting="fertility" data-value="off">Hide</button></div></div></section>
-    <section class="settings-section"><h2>Data and backup</h2><p class="settings-note">Your records stay on this device. Keep a private backup before changing phones or clearing app data.</p><div class="backup-actions"><button id="settingsExport" class="secondary" type="button">Export backup</button><label class="secondary file-label">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div><p id="backupNote" class="settings-note"></p></section>
+    <section class="settings-section"><h2>Data and backup</h2><p class="settings-note">Your records stay on this device. Keep a private backup before changing phones or clearing app data.</p><div id="storageStatus" class="storage-status" role="status" aria-live="polite"></div><div class="backup-actions"><button id="settingsExport" class="secondary" type="button">Export backup</button><label class="secondary file-label">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div><p id="backupNote" class="settings-note"></p></section>
     <section class="settings-section danger-zone"><h2>Delete data</h2><p class="settings-note">Permanently remove records and preferences from this device.</p><button id="deleteAll" class="danger" type="button">Delete all data</button></section>
     <section class="settings-section"><h2>About Flow Mate</h2><p class="settings-note">Private cycle tracking for everyday wellbeing.</p><button id="aboutPrivacy" class="text-btn" type="button">Privacy information</button></section>
     
@@ -173,6 +181,7 @@
 <button class="nav-item" data-view="calendar" aria-label="Calendar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><small>Calendar</small></button>
 <button class="nav-item log-nav" data-view="log" aria-label="Log today" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Log</small></button>
 <button class="nav-item" data-view="insights" aria-label="Reports" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-6"/></svg><small>Reports</small></button>
+<button class="nav-item" data-view="learn" aria-label="Learn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M5 9v5c0 2 3 4 7 4s7-2 7-4V9M21 8v6"/></svg><small>Learn</small></button>
 </nav>
   </div>
 
