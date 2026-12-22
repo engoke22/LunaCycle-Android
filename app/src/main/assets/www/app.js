@@ -272,7 +272,7 @@
     $("#profileName").value=typeof prefs.profileName==="string"?prefs.profileName:"";
     $("#profileCountry").value=prefs.profileCountry||"";$("#profileGender").value=prefs.profileGender||"";$("#profileDob").value=prefs.profileDob||"";$("#profilePhone").value=prefs.profilePhone||"";
     $("#settingCycle").value=String(prefs.cycleLength||28);$("#settingPeriod").value=String(prefs.periodLength||5);$("#remindTime").value=prefs.remind||"";
-    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(prefs.palette)?prefs.palette:"rose";
+    document.body.classList.toggle("dark",prefs.theme==="dark");document.documentElement.dataset.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(prefs.palette)?prefs.palette:"rose";const paletteStatus={rose:"#925b7c",lavender:"#75639e",blue:"#4776a8",mint:"#4d866d",peach:"#a66c50",sage:"#6b8057",ocean:"#4d818c",lilac:"#876098",sand:"#88734e",berry:"#955a73"};const statusMeta=document.querySelector('meta[name="theme-color"]');if(statusMeta)statusMeta.content=prefs.theme==="dark"?"#29232b":paletteStatus[document.documentElement.dataset.palette];
     document.documentElement.lang=prefs.language==="sw"?"sw":"en";document.documentElement.style.colorScheme=prefs.theme==="dark"?"dark":"light";
     $("#themeToggle")?.setAttribute("aria-label",prefs.theme==="dark"?"Switch to light theme":"Switch to dark theme");
     $("#pinSet").textContent=prefs.pinHash||prefs.encSalt?"Change passcode":"Set passcode";
