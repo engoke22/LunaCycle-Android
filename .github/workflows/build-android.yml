@@ -67,7 +67,11 @@ jobs:
           assert 'border:1px solid var(--fm-line)' in css, 'Visible theme borders must be defined.'
           for required_id in ['profileName','profilePhone','settingCycle','settingPeriod','remindTime','pinSet','settingsExport','importFile','deleteAll','storageStatus']:
               assert f'id="{required_id}"' in html, f'Missing settings control: {required_id}'
-          print('Native navigation, cycle wheel, settings, logging, theme borders, five-tab navigation and backup checks passed.')
+          kt = Path('app/src/main/java/com/plumwellness/lunacycle/MainActivity.kt').read_text()
+          assert 'override fun onJsPrompt' in kt and 'override fun onJsConfirm' in kt
+          assert 'override fun onShowFileChooser' in kt and 'saveTextFile' in kt
+          assert 'LunaNative.saveTextFile' in s
+          print('Native navigation, cycle wheel, settings, logging, theme borders, five-tab navigation, WebView dialogs and backup checks passed.')
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
