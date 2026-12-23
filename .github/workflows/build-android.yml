@@ -55,7 +55,19 @@ jobs:
           assert 'await saveLog(null,true)' in s, 'Changing log dates must flush the previous day before loading the next.'
           assert 'clearTimeout(autoSaveTimer)' in s, 'Changing log dates must cancel pending autosave callbacks.'
           assert s.count('function saveLog(') == 1
-          print('Native navigation, cycle wheel, settings persistence and log switching checks passed.')
+          assert '$("[data-setting]").forEach' not in s, 'Settings must iterate all setting controls with the collection selector.'
+          assert '$("[data-setting]").forEach' in s
+          assert '$("#symptomChoices input:checked").map' not in s, 'Symptom logging must collect every checked symptom.'
+          assert '$("#symptomChoices input:checked").map' in s
+          assert 'saveCyclePreferences' in s and 'saveReminderPreference' in s
+          html = Path('app/src/main/assets/www/index.html').read_text()
+          css = Path('app/src/main/assets/www/flow-mate-refresh.css').read_text()
+          assert 'grid-template-columns:repeat(5,minmax(0,1fr))!important' in css, 'Bottom navigation must have five columns.'
+          assert '--theme-bg:var(--fm-bg)' not in css, 'Theme variables must not form a circular reference.'
+          assert 'border:1px solid var(--fm-line)' in css, 'Visible theme borders must be defined.'
+          for required_id in ['profileName','profilePhone','settingCycle','settingPeriod','remindTime','pinSet','settingsExport','importFile','deleteAll','storageStatus']:
+              assert f'id="{required_id}"' in html, f'Missing settings control: {required_id}'
+          print('Native navigation, cycle wheel, settings, logging, theme borders, five-tab navigation and backup checks passed.')
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
