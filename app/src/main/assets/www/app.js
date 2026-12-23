@@ -357,7 +357,7 @@
         output=JSON.stringify(data,null,2);
       }
       downloadBlob(output,"lunacycle-backup-"+todayISO()+".json","application/json");
-      prefs.lastBackup=new Date().toISOString();savePrefs();renderSettings();toast(vault?"Encrypted backup prepared.":"Backup prepared. Keep the file private.");
+      prefs.lastBackup=new Date().toISOString();localStorage.setItem("lunacycle.lastbackup",String(Date.now()));savePrefs();renderSettings();toast(vault?"Encrypted backup prepared.":"Backup prepared. Keep the file private.");
     }catch(err){console.error("Backup export failed",err);toast("Could not create the backup. Please try again.");}
   }
   function downloadBlob(content,name,type){
@@ -392,13 +392,13 @@
         if(data.formatVersion!==1&&data.formatVersion!==2)throw Error("Unsupported backup version");
         if(!confirm("Importing replaces the current records and ordinary preferences on this device. Your current passcode and encryption settings will be preserved. Continue?"))return;
         const incoming=cleanRecords(data.records);
-        const allowed={cycleLength:28,periodLength:5,theme:"light",palette:"rose",language:"en",fertility:"on",remind:"",aiShare:false,profileName:""};
+        const allowed={cycleLength:28,periodLength:5,theme:"light",palette:"rose",language:"en",fertility:"on",remind:"",aiShare:false,profileName:"",profileCountry:"",profileGender:"",profileDob:"",profilePhone:""};
         const rawPrefs=data.preferences&&typeof data.preferences==="object"&&!Array.isArray(data.preferences)?data.preferences:{};
         const importedPrefs={...allowed,...rawPrefs};
         importedPrefs.cycleLength=clamp(Number(importedPrefs.cycleLength)||28,21,35);
         importedPrefs.periodLength=clamp(Number(importedPrefs.periodLength)||5,2,10);
         importedPrefs.theme=importedPrefs.theme==="dark"?"dark":"light";
-        importedPrefs.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry)$/.test(importedPrefs.palette)?importedPrefs.palette:"rose";
+        importedPrefs.palette=/^(rose|lavender|blue|mint|peach|sage|ocean|lilac|sand|berry|plum|coral|teal|emerald|butter|sky|rosewood|cocoa)$/.test(importedPrefs.palette)?importedPrefs.palette:"rose";
         importedPrefs.fertility=importedPrefs.fertility==="off"?"off":"on";
         importedPrefs.remind=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(importedPrefs.remind)?importedPrefs.remind:"";
         importedPrefs.aiShare=importedPrefs.aiShare===true;
@@ -450,7 +450,7 @@
     const queueAutoSave=()=>{clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(autoSaveRunning)return;autoSaveRunning=true;await saveLog(null,true);autoSaveRunning=false;},550);};
     $("#logForm").addEventListener("input",e=>{if(e.target.id!=="logDate")queueAutoSave();});
     $("#logForm").addEventListener("change",e=>{if(e.target.id!=="logDate")queueAutoSave();});
-    $("#logDate").addEventListener("change",async()=>{const nextDate=$("#logDate").value||todayISO(),previousDate=selectedDate;clearTimeout(autoSaveTimer);if(previousDate&&previousDate!==nextDate){$("#logDate").value=previousDate;await saveLog(null,true);}selectedDate=nextDate;loadLogForm(nextDate);});
+    $("#logDate").addEventListener("change",async()=>{const nextDate=$("#logDate").value||todayISO(),previousDate=selectedDate;clearTimeout(autoSaveTimer);if(previousDate&&previousDate!==nextDate){$("#logDate").value=previousDate;const saved=await saveLog(null,true);if(!saved){$("#logDate").value=previousDate;return;}}selectedDate=nextDate;loadLogForm(nextDate);});
 
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
@@ -470,8 +470,7 @@
     
     /* ---- v1.5 additions ---- */
     let barTimer;function bar(msg,label,fn,ms){$("#actionMsg").textContent=msg;const b=$("#actionBtn");b.textContent=label;b.onclick=()=>{$("#actionBar").hidden=true;fn();};$("#actionBar").hidden=false;clearTimeout(barTimer);if(ms)barTimer=setTimeout(()=>{$("#actionBar").hidden=true;},ms);}
-    const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));$("#settingsExport").addEventListener("click",stamp);
-    setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#settingsExport");if(b)b.click();},15000);},6000);
+    setTimeout(()=>{const lb=Number(localStorage.getItem("lunacycle.lastbackup")||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#settingsExport");if(b)b.click();},15000);},6000);
 
     /* ---- v1.6 home ring ---- */
 
