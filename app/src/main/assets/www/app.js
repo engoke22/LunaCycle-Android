@@ -283,7 +283,7 @@
   async function saveLog(e,silent=false){
     e?.preventDefault?.();const date=$("#logDate").value;if(!date||!validDateKey(date)||date>todayISO()){if(!silent)toast("Choose a valid date that is not in the future.");return false;}
     const flow=$('input[name="flow"]:checked')?.value||"none";
-    const symptoms=$("#symptomChoices input:checked").map(x=>x.value);
+    const symptoms=$$("#symptomChoices input:checked").map(x=>x.value);
     const mood=$("#mood").value,pain=$("#pain").value,notes=$("#notes").value.trim(),sleep=$("#sleep").value,bbt=$("#bbt").value,meds=$("#meds").value.trim();
     if(flow==="none"&&!symptoms.length&&!mood&&pain===""&&!notes&&!sleep&&!bbt&&!meds){delete records[date];tomb(date);}
     else records[date]={...(records[date]||{}),flow,symptoms,mood,pain:pain===""?null:Number(pain),sleep:sleep===""?null:Number(sleep),bbt:bbt===""?null:Number(bbt),meds,notes,updatedAt:new Date().toISOString()};
@@ -338,7 +338,7 @@
     $("#notificationNote").textContent="Daily reminders are scheduled by Android and can arrive when Flow Mate is closed.";
     $("#backupNote").textContent=prefs.lastBackup?"Last backup: "+fmt(prefs.lastBackup.slice(0,10))+".":"No backup created yet.";
     updateStorageStatus();
-    $("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":key==="palette"?"rose":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
+    $$("[data-setting]").forEach(button=>{const key=button.dataset.setting,fallback=key==="theme"?"light":key==="language"?"en":key==="palette"?"rose":"on",active=(prefs[key]||fallback)===button.dataset.value;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   }
   async function exportBackup(){
     try{
