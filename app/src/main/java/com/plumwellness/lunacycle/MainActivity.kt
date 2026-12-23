@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                view?.evaluateJavascript("(function(){var s=document.getElementById('splash');if(s)s.classList.add('splash-dismissed');try{var p=JSON.parse(localStorage.getItem('lunacycle.preferences.v1')||'{}');if(p&&typeof p.remind==='string'){LunaNative.syncReminderFromWeb(p.remind);}}catch(e){console.error('Flow Mate startup preference sync failed',e);}})();", null)
+                view?.evaluateJavascript("(function(){var s=document.getElementById('splash');if(s)s.classList.add('splash-dismissed');try{var p=JSON.parse(localStorage.getItem('lunacycle.preferences.v1')||'{}');LunaNative.syncReminderFromWeb(p&&typeof p.remind==='string'?p.remind:'');}catch(e){console.error('Flow Mate startup preference sync failed',e);}})();", null)
             }
         }
         web.webChromeClient = WebChromeClient()
