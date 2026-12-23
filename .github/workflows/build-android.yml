@@ -56,10 +56,10 @@ jobs:
           assert 'await saveLog(null,true)' in s, 'Changing log dates must flush the previous day before loading the next.'
           assert 'clearTimeout(autoSaveTimer)' in s, 'Changing log dates must cancel pending autosave callbacks.'
           assert s.count('function saveLog(') == 1
-          assert re.search(r'(?<!\\$)\\$\\("\\[data-setting\\]"\\)\\.forEach', s) is None, 'Settings must iterate all setting controls with the collection selector.'
-          assert '$("[data-setting]").forEach' in s
-          assert re.search(r'(?<!\\$)\\$\\("#symptomChoices input:checked"\\)\\.map', s) is None, 'Symptom logging must collect every checked symptom.'
-          assert '$("#symptomChoices input:checked").map' in s
+          assert re.search(r'(?<!\$)\$\("\[data-setting\]"\)\.forEach', s) is None, 'Settings must iterate all setting controls with the collection selector.'
+          assert '$$("[data-setting]").forEach' in s
+          assert re.search(r'(?<!\$)\$\("#symptomChoices input:checked"\)\.map', s) is None, 'Symptom logging must collect every checked symptom.'
+          assert '$$("#symptomChoices input:checked").map' in s
           assert 'saveCyclePreferences' in s and 'saveReminderPreference' in s
           html = Path('app/src/main/assets/www/index.html').read_text()
           css = Path('app/src/main/assets/www/flow-mate-refresh.css').read_text()
