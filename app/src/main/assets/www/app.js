@@ -361,6 +361,11 @@
     }catch(err){console.error("Backup export failed",err);toast("Could not create the backup. Please try again.");}
   }
   function downloadBlob(content,name,type){
+    if(window.LunaNative&&typeof LunaNative.saveTextFile==="function"){
+      const bytes=new TextEncoder().encode(content);let binary="";
+      for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+      LunaNative.saveTextFile(name,type,btoa(binary));return;
+    }
     const blob=new Blob([content],{type}), url=URL.createObjectURL(blob), a=document.createElement("a");
     a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
