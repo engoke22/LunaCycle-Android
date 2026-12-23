@@ -71,7 +71,7 @@
     try{
       const saved=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");
       if(!saved||typeof saved!=="object"||Array.isArray(saved))return defaults;
-      delete saved.profilePhone;delete saved.profileEmail;delete saved.syncOn;delete saved.lastSync;
+      delete saved.profileEmail;delete saved.syncOn;delete saved.lastSync;
       const clean={...defaults,...saved};localStorage.setItem(PREF_KEY,JSON.stringify(clean));return clean;
     }catch{return defaults;}
   }
@@ -450,7 +450,7 @@
     const queueAutoSave=()=>{clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(autoSaveRunning)return;autoSaveRunning=true;await saveLog(null,true);autoSaveRunning=false;},550);};
     $("#logForm").addEventListener("input",e=>{if(e.target.id!=="logDate")queueAutoSave();});
     $("#logForm").addEventListener("change",e=>{if(e.target.id!=="logDate")queueAutoSave();});
-    $("#logDate").addEventListener("change",()=>{selectedDate=$("#logDate").value;const r=records[selectedDate];if(r)loadLogForm(selectedDate);});
+    $("#logDate").addEventListener("change",()=>{clearTimeout(autoSaveTimer);selectedDate=$("#logDate").value||todayISO();loadLogForm(selectedDate);});
 
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
@@ -470,7 +470,6 @@
     
     /* ---- v1.5 additions ---- */
     let barTimer;function bar(msg,label,fn,ms){$("#actionMsg").textContent=msg;const b=$("#actionBtn");b.textContent=label;b.onclick=()=>{$("#actionBar").hidden=true;fn();};$("#actionBar").hidden=false;clearTimeout(barTimer);if(ms)barTimer=setTimeout(()=>{$("#actionBar").hidden=true;},ms);}
-    $("#deleteDay").addEventListener("click",()=>{const d=selectedDate,snap=records[d]?JSON.parse(JSON.stringify(records[d])):null;setTimeout(()=>{if(snap&&!records[d])bar("Entry deleted.","Undo",async()=>{records[d]=snap;await saveRecords();renderAll();},7000);},80);},true);
     const LB="lunacycle.lastbackup",stamp=()=>localStorage.setItem(LB,String(Date.now()));$("#settingsExport").addEventListener("click",stamp);
     setTimeout(()=>{const lb=Number(localStorage.getItem(LB)||0),n=Object.keys(records).length;if(!locked&&n>=7&&Date.now()-lb>30*864e5&&!document.querySelector("dialog[open]"))bar(lb?"It's been a month since your last backup.":"You haven't backed up your data yet.","Back up",()=>{const b=$("#settingsExport");if(b)b.click();},15000);},6000);
 
