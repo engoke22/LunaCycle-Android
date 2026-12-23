@@ -451,12 +451,14 @@
     $("#welcomeStart").addEventListener("click",()=>{const name=$("#welcomeName").value.trim().slice(0,60);if(name)prefs.profileName=name;savePrefs();renderSettings();renderHome();localStorage.setItem("lunacycle.welcome.dismissed.v1","yes");$("#welcomeDialog").close();});
     if(!localStorage.getItem("lunacycle.welcome.dismissed.v1")){setTimeout(()=>{if(!$("#lock").hidden)return;try{$("#welcomeDialog").showModal();}catch{}},850);}
     setTimeout(()=>$("#splash")?.classList.add("splash-dismissed"),650);
-    $("#logForm").addEventListener("submit",saveLog);$("#clearForm").addEventListener("click",clearLogForm);
-    let autoSaveTimer=null,autoSaveRunning=false;
-    const queueAutoSave=()=>{clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(autoSaveRunning)return;autoSaveRunning=true;await saveLog(null,true);autoSaveRunning=false;},550);};
+    $("#clearForm").addEventListener("click",clearLogForm);
+    let autoSaveTimer=null,autoSaveRunning=false,autoSavePending=false;
+    const runAutoSave=async()=>{if(autoSaveRunning){autoSaveTimer=setTimeout(runAutoSave,180);return;}if(!autoSavePending)return;autoSaveRunning=true;try{while(autoSavePending){autoSavePending=false;await saveLog(null,true);}}finally{autoSaveRunning=false;}};
+    const queueAutoSave=()=>{autoSavePending=true;clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(runAutoSave,550);};
+    $("#logForm").addEventListener("submit",e=>{clearTimeout(autoSaveTimer);autoSavePending=false;saveLog(e);});
     $("#logForm").addEventListener("input",e=>{if(e.target.id!=="logDate")queueAutoSave();});
     $("#logForm").addEventListener("change",e=>{if(e.target.id!=="logDate")queueAutoSave();});
-    $("#logDate").addEventListener("change",async()=>{const nextDate=$("#logDate").value||todayISO(),previousDate=selectedDate;clearTimeout(autoSaveTimer);if(previousDate&&previousDate!==nextDate){$("#logDate").value=previousDate;const saved=await saveLog(null,true);if(!saved){$("#logDate").value=previousDate;return;}}selectedDate=nextDate;loadLogForm(nextDate);});
+    $("#logDate").addEventListener("change",async()=>{const nextDate=$("#logDate").value||todayISO(),previousDate=selectedDate;clearTimeout(autoSaveTimer);autoSavePending=false;if(previousDate&&previousDate!==nextDate){$("#logDate").value=previousDate;const saved=await saveLog(null,true);if(!saved){$("#logDate").value=previousDate;return;}}selectedDate=nextDate;loadLogForm(nextDate);});
 
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
