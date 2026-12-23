@@ -450,7 +450,7 @@
     const queueAutoSave=()=>{clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(async()=>{if(autoSaveRunning)return;autoSaveRunning=true;await saveLog(null,true);autoSaveRunning=false;},550);};
     $("#logForm").addEventListener("input",e=>{if(e.target.id!=="logDate")queueAutoSave();});
     $("#logForm").addEventListener("change",e=>{if(e.target.id!=="logDate")queueAutoSave();});
-    $("#logDate").addEventListener("change",()=>{clearTimeout(autoSaveTimer);selectedDate=$("#logDate").value||todayISO();loadLogForm(selectedDate);});
+    $("#logDate").addEventListener("change",async()=>{const nextDate=$("#logDate").value||todayISO(),previousDate=selectedDate;clearTimeout(autoSaveTimer);if(previousDate&&previousDate!==nextDate){$("#logDate").value=previousDate;await saveLog(null,true);}selectedDate=nextDate;loadLogForm(nextDate);});
 
     $("#prevMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1,12);renderCalendar();});
     $("#nextMonth").addEventListener("click",()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1,12);renderCalendar();});
