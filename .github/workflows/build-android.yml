@@ -51,7 +51,11 @@ jobs:
           assert s.index('Delegated navigation is registered before init()') < s.index('function init(){')
           assert 'serviceWorker' not in s and 'beforeinstallprompt' not in s
           assert 'installBtn' not in s
-          print('Native navigation and cycle wheel checks passed.')
+          assert 'delete saved.profilePhone' not in s, 'Profile phone must survive preference reloads.'
+          assert 'await saveLog(null,true)' in s, 'Changing log dates must flush the previous day before loading the next.'
+          assert 'clearTimeout(autoSaveTimer)' in s, 'Changing log dates must cancel pending autosave callbacks.'
+          assert s.count('function saveLog(') == 1
+          print('Native navigation, cycle wheel, settings persistence and log switching checks passed.')
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
